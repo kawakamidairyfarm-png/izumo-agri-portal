@@ -5,7 +5,7 @@
 //   questions.json  「?? 質問」と、その直後に答えた発言。届いた質問の索引（/questions）
 //   terms.json      「%% 用語｜説明」。配信で出てきたことばの帖（/terms）
 // 質問した人の名前は索引には入れない（回のページでは pody の記事どおり出る）。
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
@@ -68,13 +68,26 @@ const all = {}
 const summaries = {}
 const questions = []
 const terms = []
+// note の無料記事が出た回は、本文が note の文に置き換わる（ingest.mjs の saveBody）。note の文には ?? と %% の印が無いので、
+// 置き換える前の pody の文を data/transcripts_pody/ に残し、質問とことばはそこから拾う（2026-11-30: 9月以降の46回で、届いた質問55問・ことば71語が消えていた）
+const podyDir = join(dataDir, 'transcripts_pody')
+const podyFiles = new Set(existsSync(podyDir) ? readdirSync(podyDir).filter((f) => f.endsWith('.txt')) : [])
+let fromPody = 0
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.txt')).sort()) {
   const text = readFileSync(join(dir, f), 'utf8')
   all[f] = text
   const a = abstractOf(text)
   if (a) summaries[f] = a
-  for (const q of questionsOf(text)) questions.push({ ...q, key: f })
-  for (const t of termsOf(text)) terms.push({ ...t, key: f })
+  let qs = questionsOf(text)
+  let ts = termsOf(text)
+  if (podyFiles.has(f) && (!qs.length || !ts.length)) {
+    const pody = readFileSync(join(podyDir, f), 'utf8')
+    if (!qs.length) qs = questionsOf(pody)
+    if (!ts.length) ts = termsOf(pody)
+    fromPody++
+  }
+  for (const q of qs) questions.push({ ...q, key: f })
+  for (const t of ts) terms.push({ ...t, key: f })
 }
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(out, JSON.stringify(all))
@@ -82,4 +95,4 @@ writeFileSync(join(dataDir, 'summaries.json'), JSON.stringify(summaries, null, 1
 writeFileSync(join(dataDir, 'questions.json'), JSON.stringify(questions, null, 1) + '\n')
 writeFileSync(join(dataDir, 'terms.json'), JSON.stringify(terms, null, 1) + '\n')
 console.log(`transcripts-all.json: ${Object.keys(all).length} files, ${(Buffer.byteLength(JSON.stringify(all)) / 1024).toFixed(0)} KB`)
-console.log(`summaries.json: ${Object.keys(summaries).length} 回にまとめの要旨 / questions.json: ${questions.length} 問 / terms.json: ${terms.length} 語（${new Set(terms.map((t) => t.term)).size} 種）`)
+console.log(`summaries.json: ${Object.keys(summaries).length} 回にまとめの要旨 / questions.json: ${questions.length} 問 / terms.json: ${terms.length} 語（${new Set(terms.map((t) => t.term)).size} 種）/ note に置き換わった回の pody 版から拾った回: ${fromPody}`)

@@ -251,6 +251,13 @@ async function saveBody(index, entry, text, { paid, label, source }) {
   }
   const dir = paid ? PRIVATE : TRANSCRIPTS
   if (replacingPody && !DRY) {
+    // 置き換える前の pody の文を残す（note の文には ?? 質問・%% ことば の印が無いため。build-transcripts-json.mjs がここから拾う）。
+    // 有料記事で置き換えるときは残さない（公開しない回なので）
+    const prev = path.join(TRANSCRIPTS, `${id}.txt`)
+    if (!paid && (await exists(prev))) {
+      const old = await fs.readFile(prev, 'utf8')
+      if (/^(\?\?|%%) /m.test(old)) await writeText(path.join(ROOT, 'data', 'transcripts_pody', `${id}.txt`), old)
+    }
     for (const d of [TRANSCRIPTS, PRIVATE]) await fs.rm(path.join(d, `${id}.txt`), { force: true })
   }
   await writeText(path.join(dir, `${id}.txt`), text)
