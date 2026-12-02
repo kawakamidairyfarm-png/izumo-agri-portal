@@ -56,7 +56,9 @@ permissions:
   actions: write # 記録のあと公開（pages.yml）を呼ぶため
 
 jobs:
-  # 予約で早く起きた回は、19:03（日本時間）まで待つ。待つのは最長5時間45分（GitHub の1回の上限は6時間）
+  # 予約で早く起きた回は、20:30（日本時間）まで待つ。待つのは最長5時間45分（GitHub の1回の上限は6時間）
+  # 2026-12-02: 20:37 の予約が 18:20 に起き、19:03 まで待って質問カードを出し、19:07 の動画の投稿より先になった。
+  # 予約は 19:07 の定期実行が動かなかった夜の控えなので、19時台の本番が終わったあと（20:30）まで待つ
   # 待っている回は1つだけにする（後から起きた回は前の回が終わるのを待ち、そのあと「投稿済み」で止まる）。手で動かしたときは待たない
   wait:
     runs-on: ubuntu-latest
@@ -65,20 +67,20 @@ jobs:
       group: sns-wait-${{ github.event_name }}
       cancel-in-progress: false
     steps:
-      - name: 19時まで待つ
+      - name: 20時半まで待つ
         if: github.event_name == 'schedule'
         run: |
           now=$(date +%s)
-          target=$(TZ=Asia/Tokyo date -d 'today 19:03' +%s)
+          target=$(TZ=Asia/Tokyo date -d 'today 20:30' +%s)
           left=$((target - now))
           echo "いまは日本時間 $(TZ=Asia/Tokyo date +%H:%M)"
           if [ "$left" -gt 0 ] && [ "$left" -le 20700 ]; then
-            echo "19:03 まで $((left / 60)) 分待ちます"
+            echo "20:30 まで $((left / 60)) 分待ちます"
             sleep "$left"
           elif [ "$left" -gt 20700 ]; then
-            echo "19:03 まで6時間近くあるので待ちません（このあと時間帯の外として止まる）"
+            echo "20:30 まで6時間近くあるので待ちません（このあと時間帯の外として止まる）"
           else
-            echo "もう19時を過ぎているので、すぐ投稿に進みます"
+            echo "もう20時半を過ぎているので、すぐ投稿に進みます"
           fi
 
   post:
