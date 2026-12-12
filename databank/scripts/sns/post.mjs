@@ -164,7 +164,10 @@ if (LIVE && !(nowJst.getUTCHours() >= WIN_FROM && nowJst.getUTCHours() < WIN_TO)
 // 同じSNSには、同じ日の夜の時間帯に2回出さない（予備の時刻の実行や、投稿後に「今日の1問」が選び直された後の実行で二重にならないため）
 const day = (d) => d.toISOString().slice(0, 10)
 const inTonight = (t) => day(jst(t)) === day(nowJst) && jst(t).getUTCHours() >= WIN_FROM
-const already = (sns) => posted.posts.some((p) => p.sns === sns && (p.id === today.pick.id || inTonight(p.at)))
+// 同じ質問の記録は「今日の分」だけを見る。60日以上前に出した質問を出し直す日（質問の候補が尽きたとき）に、
+// 昔の記録で「投稿済み」と止まらないようにする（2026-12-12、10/5 に出した質問が選ばれて夜の動画が止まった）
+const sameDay = (t) => day(jst(t)) === day(nowJst)
+const already = (sns) => posted.posts.some((p) => p.sns === sns && ((p.id === today.pick.id && sameDay(p.at)) || inTonight(p.at)))
 console.log(`今日の1問: ${today.pick.id}「${today.pick.q}」（${today.reason}）${LIVE ? '' : ' ※試運転'}`)
 
 function sleep(ms) {
