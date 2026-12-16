@@ -179,9 +179,22 @@ async function form(url, params) {
   if (!res.ok || body.error) throw new Error(`${res.status} ${JSON.stringify(body.error ?? body).slice(0, 300)}`)
   return body
 }
+// 通信が一瞬途切れて fetch が落ちる（TypeError: fetch failed）ことがある。2026-12-16、Threads の動画が
+// これ1回で質問カードに切り替わった。読むだけの問い合わせと、公開前の「箱」づくりは、5秒おいて3回まで聞き直す
+// （公開＝threads_publish などは、届いていた場合に二重に出るので聞き直さない）
+async function retryNet(what, fn) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (!(e instanceof TypeError) || i >= 3) throw e
+      console.log(`${what}: 通信が途切れたので聞き直します（${i}回目・${e.message}）`)
+      await sleep(5000)
+    }
+  }
+}
 async function get(url) {
-  const res = await fetch(url)
-  return res.json()
+  return retryNet('問い合わせ', async () => (await fetch(url)).json())
 }
 
 /** 画像が公開されているか（公開の直後で、まだ置かれていないことがある） */
@@ -308,7 +321,7 @@ async function postFbVideo({ published = true, text } = {}) {
  */
 async function postThreadsVideo({ publish = true, text } = {}) {
   const base = `${THREADS}/me`
-  const box = await form(`${base}/threads`, { media_type: 'VIDEO', video_url: driveUrl(), text: clip500(text), access_token: env.THREADS_TOKEN })
+  const box = await retryNet('threads', () => form(`${base}/threads`, { media_type: 'VIDEO', video_url: driveUrl(), text: clip500(text), access_token: env.THREADS_TOKEN }))
   for (let i = 0; i < 60; i++) {
     await sleep(5000)
     const st = await get(`${THREADS}/${box.id}?fields=status,error_message&access_token=${encodeURIComponent(env.THREADS_TOKEN)}`)
