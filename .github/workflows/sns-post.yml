@@ -93,7 +93,12 @@ jobs:
       run:
         working-directory: databank
     steps:
+      # 予約の回は20時半まで待つので、起きた時点の古い main のままだと、19:07 に出た今夜の記録が見えず
+      # 二重に出してしまう（2026-12-15、17:53 に起きた予約が 20:30 に質問カードを3つ出し、記録も残せなかった）。
+      # 投稿の直前に、いちばん新しい main を取ってくる
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
