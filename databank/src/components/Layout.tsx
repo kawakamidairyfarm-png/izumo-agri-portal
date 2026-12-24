@@ -1,6 +1,6 @@
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowRight, ExternalLink, Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatDate, stats } from '../lib/data'
 import { LINKS } from '../lib/links'
 import AskButton from './AskButton'
@@ -35,6 +35,18 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
+  const menuButton = useRef<HTMLButtonElement>(null)
+  // Esc でメニューを閉じ、焦点を開いたボタンへ戻す
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      menuButton.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
@@ -73,6 +85,7 @@ export default function Layout() {
             type="button"
             className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center lg:hidden"
             aria-label={open ? 'メニューを閉じる' : 'メニュー'}
+            ref={menuButton}
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={() => setOpen((v) => !v)}

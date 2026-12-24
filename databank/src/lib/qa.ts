@@ -54,14 +54,26 @@ function load(): Promise<QA[]> {
 
 /** 届いた質問をすべて（読み込むまで null）。必要になったページでだけ読む */
 export function useAllQA(): QA[] | null {
+  return useQALoad().rows
+}
+
+/** useAllQA と同じ。読めなかったことを画面に出すページ用 */
+export function useQALoad(): { rows: QA[] | null; failed: boolean } {
   const [rows, setRows] = useState<QA[] | null>(cache)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (cache) return
     let alive = true
-    load().then((r) => alive && setRows(r))
+    load().then(
+      (r) => alive && setRows(r),
+      () => {
+        pending = null
+        if (alive) setFailed(true)
+      },
+    )
     return () => {
       alive = false
     }
   }, [])
-  return rows
+  return { rows, failed }
 }

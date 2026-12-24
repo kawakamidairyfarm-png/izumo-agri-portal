@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { HelpCircle, MessageCircle, Search } from 'lucide-react'
 import { formatDate, leadOf, topicByKey, type Episode } from '../lib/data'
-import { useAllQA } from '../lib/qa'
+import LoadFailed from '../components/LoadFailed'
+import { useQALoad } from '../lib/qa'
 import { LINKS } from '../lib/links'
 import GroupFilter, { MoreButton } from '../components/GroupFilter'
 import { splitParagraph } from '../lib/transcript'
@@ -24,7 +25,7 @@ const groupsOf = (e: Episode) => new Set(e.topics.map((k) => topicByKey(k)?.grou
  * 質問した人の名前はこの一覧には出さない（回のページには pody の記事どおり出る）。
  */
 export default function Questions() {
-  const loaded = useAllQA()
+  const { rows: loaded, failed } = useQALoad()
   const all = useMemo(() => loaded ?? [], [loaded])
   const [q, setQ] = useKept('q', '')
   const [group, setGroup] = useKept<string | null>('group', null)
@@ -81,7 +82,7 @@ export default function Questions() {
       {/* テーマで絞る（2026-09-25: 173問が一度に並び、スマホで長さ5万pxあった） */}
       <GroupFilter value={group} onChange={pick} counts={counts} total={all.length} label="テーマで絞る" />
 
-      {(needle || group) && <p className="mt-4 text-sm text-ink">{matched.length} 件</p>}
+      {(needle || group) && <p role="status" className="mt-4 text-sm text-ink">{matched.length} 件</p>}
 
       <ul className="mt-4 space-y-3">
         {shown.map((x) => (
@@ -106,7 +107,8 @@ export default function Questions() {
         ))}
       </ul>
       <MoreButton rest={matched.length - shown.length} onClick={() => setLimit((n) => n + PAGE)} />
-      {loaded === null && <p className="mt-4 text-sm text-ink-soft">配信に届いた質問を読み込んでいます…</p>}
+      {failed && <LoadFailed what="届いた質問" />}
+      {loaded === null && !failed && <p className="mt-4 text-sm text-ink-soft">配信に届いた質問を読み込んでいます…</p>}
     </div>
   )
 }

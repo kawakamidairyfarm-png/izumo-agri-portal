@@ -2,7 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, FileText, Headphones, HelpCircle, MessageCircle } from 'lucide-react'
 import { formatDate, topicByKey } from '../lib/data'
 import { LINKS } from '../lib/links'
-import { useAllQA } from '../lib/qa'
+import LoadFailed from '../components/LoadFailed'
+import { useQALoad } from '../lib/qa'
 import { splitParagraph } from '../lib/transcript'
 
 /**
@@ -12,7 +13,13 @@ import { splitParagraph } from '../lib/transcript'
  */
 export default function QAPage() {
   const { id = '' } = useParams()
-  const all = useAllQA()
+  const { rows: all, failed } = useQALoad()
+  if (failed)
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <LoadFailed what="この質問" />
+      </div>
+    )
   if (!all) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-ink-soft">読み込んでいます…</div>
   const item = all.find((x) => x.id === id)
   if (!item) {

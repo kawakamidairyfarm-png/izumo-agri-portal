@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { FileText, Headphones } from 'lucide-react'
 import { TOPICS, formatDate, leadOf, type Episode } from '../lib/data'
-import { highlight } from '../lib/search'
+import { highlight, summaryFor } from '../lib/search'
 
 export function Badge({ children, tone = 'bg-mist text-ink' }: { children: React.ReactNode; tone?: string }) {
   return <span className={`inline-block px-2 py-0.5 text-xs font-bold tracking-wide ${tone}`}>{children}</span>
@@ -50,7 +50,7 @@ export default function EpisodeCard({
           {why && <p className="mt-1 text-sm text-orange-deep">{why}</p>}
           {episode.summary ? (
             <p className="mt-2 text-base text-ink">
-              <Highlighted text={query ? episode.summary : leadOf(episode.summary)} query={query} />
+              <Highlighted text={query ? summaryFor(episode.summary, query) : leadOf(episode.summary)} query={query} />
             </p>
           ) : (
             <p className="mt-2 text-sm text-ink-soft">

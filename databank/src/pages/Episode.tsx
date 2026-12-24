@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronDown, ChevronUp, Headphones, Info, Quote, Youtube } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, AudioLines, BookOpen, ChevronDown, ChevronUp, Headphones, Info, Quote, Youtube } from 'lucide-react'
 import EpisodeCard from '../components/EpisodeCard'
 import { EPISODES, TOPICS, findEpisode, formatDate, paragraphs as toParagraphs } from '../lib/data'
 import { LINKS, noteLinkFor, spotifyLinkFor, youtubeLinkFor } from '../lib/links'
@@ -118,7 +118,7 @@ export default function EpisodePage() {
 
       {a ? (
         <>
-          <section className="mt-8 sheet">
+          <section id="yoyaku" className="mt-8 scroll-mt-20 sheet">
             <h2 className="text-sm font-bold text-orange-deep tracking-wide">要約</h2>
             {toParagraphs(a.summary).map((t, i) => (
               <p key={i} className="mt-2 leading-relaxed text-ink">{t}</p>
@@ -190,7 +190,7 @@ export default function EpisodePage() {
         </>
       ) : sum?.abstract ? (
         <>
-          <section className="mt-8 sheet">
+          <section id="yoyaku" className="mt-8 scroll-mt-20 sheet">
             <h2 className="text-sm font-bold text-orange-deep tracking-wide">要約</h2>
             <p className="mt-2 leading-relaxed text-ink">{sum.abstract}</p>
             <p className="mt-2 text-xs text-ink-soft">podyの記事の「まとめ」より。固有名詞や数字に誤りが含まれることがあります。</p>
@@ -267,6 +267,21 @@ export default function EpisodePage() {
             <div className="mt-4 sheet">
               <TranscriptToc text={bodyText!} />
               <TranscriptBody text={bodyText!} />
+              {/* 長い全文を読み終えた人が、要点に戻れるように */}
+              {(a || sum?.abstract) && (
+                <p className="pt-4">
+                  <a
+                    href="#yoyaku"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('yoyaku')?.scrollIntoView({ block: 'start' })
+                    }}
+                    className="link-more"
+                  >
+                    <ArrowUp size={16} aria-hidden="true" /> 要約へ戻る
+                  </a>
+                </p>
+              )}
               {episode.transcriptSource === 'note' && episode.noteUrl && (
                 <p className="pt-2 text-sm text-ink-soft">
                   出典：

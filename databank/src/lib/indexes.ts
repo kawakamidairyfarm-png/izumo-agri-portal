@@ -30,7 +30,13 @@ export function useIndexes(): { questions: QuestionRow[]; terms: TermRow[]; read
         return c
       }))
     let alive = true
-    p.then((c) => alive && setState(c))
+    p.then(
+      (c) => alive && setState(c),
+      () => {
+        // 読めなくても、テーマのページは回の一覧だけで成り立つ。次に開いたときに読み直す
+        pending = null
+      },
+    )
     return () => {
       alive = false
     }

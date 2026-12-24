@@ -213,6 +213,7 @@ export default function Browse() {
         </aside>
 
         <div>
+          <h2 className="sr-only">{q ? '検索の結果' : '配信の一覧'}</h2>
           {/* 数が確かかどうかを、読み上げでも分かるように知らせる */}
           <p role="status" className="text-sm text-ink-soft mb-3">
             {searching ? (

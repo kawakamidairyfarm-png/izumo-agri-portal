@@ -1,4 +1,4 @@
-import { EPISODES, type Episode } from './data'
+import { EPISODES, leadOf, splitSentences, type Episode } from './data'
 import { getCached, isAllLoaded, loadAllTranscripts } from './transcripts'
 
 // Common speech-to-text mistakes in the transcripts. Queries and text are both
@@ -13,6 +13,19 @@ const ASR_VARIANTS: [RegExp, string][] = [
 export function normalize(s: string): string {
   let t = s.normalize('NFKC').toLowerCase()
   for (const [re, rep] of ASR_VARIANTS) t = t.replace(re, rep)
+  return t
+}
+
+/**
+ * normalize と同じ直しを、文字数を変えずにかける。黄色い印の位置を、もとの文と合わせるため。
+ * （「…」は normalize すると「...」の3文字になる。そのせいで抜き書きに印が付いていなかった・2026-12-24）
+ */
+function foldKeepingLength(s: string): string {
+  let t = s.replace(/[^\u3041-\u30ff\u4e00-\u9fff]/g, (c) => {
+    const n = c.normalize('NFKC').toLowerCase()
+    return n.length === 1 ? n : c
+  })
+  for (const [re, rep] of ASR_VARIANTS) t = t.replace(re, (m) => (m.length === rep.length ? rep : m))
   return t
 }
 
@@ -116,13 +129,27 @@ export function search(query: string, accept: (e: Episode) => boolean = () => tr
   return hits
 }
 
+/**
+ * 検索結果に出す概要。書き出しの1〜2文に、探した言葉があればそれを、無ければ言葉の出てくる文を出す。
+ * 概要を丸ごと出すと、スマホで1件が画面いっぱいになり、比べて選べなかった（2026-12-24）。
+ */
+export function summaryFor(summary: string, query: string): string {
+  const lead = leadOf(summary)
+  const terms = normalize(query).split(/[\s\u3000,、]+/).filter(Boolean)
+  const has = (s: string) => terms.some((t) => normalize(s).includes(t))
+  if (has(lead)) return lead
+  const hit = splitSentences(summary).find(has)
+  return hit ? `…${hit}` : lead
+}
+
 function makeSnippet(e: Episode, idx: number, term: string): string | null {
   const raw = bodyOf(e)
   if (idx < 0 || !raw) return null
-  // The normalised body and the raw transcript have the same length in most
-  // cases (NFKC/lowercase keep Japanese text stable), so index into the raw text.
-  const start = Math.max(0, idx - 60)
-  const end = Math.min(raw.length, idx + term.length + 90)
+  // idx は normalize した全文の中の位置。記号の多い回では元の文とずれるので、元の文で探し直す
+  const exact = raw.toLowerCase().indexOf(term)
+  const at = exact >= 0 ? exact : idx
+  const start = Math.max(0, at - 60)
+  const end = Math.min(raw.length, at + term.length + 90)
   // 全文には行頭の印（## >> ?? !! %% --）が入っていることがある。抜き書きには出さない
   const s = raw
     .slice(start, end)
@@ -138,7 +165,7 @@ export function highlight(text: string, query: string): { text: string; hit: boo
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
   if (terms.length === 0) return [{ text, hit: false }]
-  const norm = normalize(text)
+  const norm = foldKeepingLength(text)
   const marks = new Array<boolean>(text.length).fill(false)
   if (norm.length !== text.length) return [{ text, hit: false }]
   for (const t of terms) {

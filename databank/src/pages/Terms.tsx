@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { Search } from 'lucide-react'
 import { BY_TRANSCRIPT, formatDate, topicByKey, type Episode } from '../lib/data'
+import LoadFailed from '../components/LoadFailed'
 import GroupFilter, { MoreButton } from '../components/GroupFilter'
 import { splitParagraph } from '../lib/transcript'
 import { useKept } from '../lib/kept'
@@ -21,6 +22,7 @@ const groupsOf = (e: Episode) => e.topics.map((k) => topicByKey(k)?.group).filte
  */
 export default function Terms() {
   const [rows, setRows] = useState<Term[] | null>(null)
+  const [failed, setFailed] = useState(false)
   // テーマのページの「このテーマのことば」から ?q=言葉 で来たら、その言葉で絞った状態で開く（2026-09-25 まで読んでいなかった）
   const [params] = useSearchParams()
   const [q, setQ] = useKept('q', params.get('q') ?? '')
@@ -36,7 +38,7 @@ export default function Terms() {
           .map((r) => ({ term: r.term, text: r.text, episode: BY_TRANSCRIPT.get(r.key)! }))
           .filter((r) => r.episode),
       )
-    })
+    }).catch(() => alive && setFailed(true))
     return () => {
       alive = false
     }
@@ -101,7 +103,8 @@ export default function Terms() {
         total={groups.length}
         label="テーマで絞る"
       />
-      {(needle || group) && <p className="mt-3 text-sm text-ink">{matched.length} 語</p>}
+      {failed && <LoadFailed what="ことば" />}
+      {(needle || group) && <p role="status" className="mt-3 text-sm text-ink">{matched.length} 語</p>}
 
       <dl className="mt-6 rows">
         {shown.map((g) => (
