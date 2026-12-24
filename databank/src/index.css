@@ -85,11 +85,11 @@ p, li, dd, blockquote {
   /* 主ボタン・LINE のボタン: 水色の丸いボタンに墨の字 */
   .btn-primary,
   .btn-line {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sky px-6 py-2 text-base font-bold leading-snug text-ink transition-colors hover:bg-sky-deep;
+    @apply inline-flex max-w-full [overflow-wrap:anywhere] min-h-11 items-center justify-center gap-2 rounded-full bg-sky px-6 py-2 text-base font-bold leading-snug text-ink transition-colors hover:bg-sky-deep;
   }
   /* 副ボタン: 白い丸いボタン。白地に置くときは墨の枠で形を見せる */
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-ink bg-milk px-6 py-2 text-base font-bold leading-snug text-ink transition-colors hover:bg-butter-pale;
+    @apply inline-flex max-w-full [overflow-wrap:anywhere] min-h-11 items-center justify-center gap-2 rounded-full border-2 border-ink bg-milk px-6 py-2 text-base font-bold leading-snug text-ink transition-colors hover:bg-butter-pale;
   }
   /* 本文リンク: いつも下線 */
   .link {

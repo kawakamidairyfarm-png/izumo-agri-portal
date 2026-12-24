@@ -112,7 +112,7 @@ export default function Browse() {
         へ。
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           {/* モバイルでは折りたたみ、PCでは常時表示 */}
           <button
@@ -217,14 +217,12 @@ export default function Browse() {
           <p role="status" className="text-sm text-ink-soft mb-3">
             {searching ? (
               <>
-                「{q}」を全文から探しています…
-                {results.length > 0 && <span className="block">題名と要約で見つかった {results.length} 件を先に出しています。数はこのあと変わります。</span>}
+                「{q}」を検索中…{results.length > 0 && <>（途中 {results.length} 件）</>}
               </>
             ) : (
               <>
-                {results.length} 件{q && <>（「{q}」）</>}
+                {results.length} 件{q && <>（「{q}」{failed && '題名と要約だけ'}）</>}
                 {results.length > shown && <span className="ml-1">のうち {Math.min(shown, results.length)} 件を表示</span>}
-                {failed && <span className="block">題名と要約だけで探した数です。</span>}
               </>
             )}
           </p>
@@ -244,7 +242,7 @@ export default function Browse() {
             </div>
           )) : (
             <>
-              <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 [overflow-wrap:anywhere] md:grid-cols-2">
                 {results.slice(0, shown).map(({ episode, snippet }) => (
                   <EpisodeCard key={episode.id} episode={episode} query={q} snippet={snippet} />
                 ))}
