@@ -173,7 +173,7 @@ export default function ForSchools() {
             <a href={LINKS.line} target="_blank" rel="noreferrer" className="btn-line">
               <MessageCircle size={18} /> 質問・相談を送る（LINE）
             </a>
-            <Link to="/questions" className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-orange underline-offset-4">
+            <Link to="/questions" className="tap inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-orange underline-offset-4">
               <BookOpen size={16} /> 届いた質問をすべて見る
             </Link>
           </div>

@@ -27,6 +27,9 @@ const NAV_WORK = [
   { to: '/for-schools', label: '学校の先生・栄養士の方へ' },
 ]
 
+/** 文章を読むページ（回・質問・開発の背景）。固定の「質問する」が本文に重なるので出さない。質問の入口は本文の中に置いてある（2026-12-24） */
+const READING = /^\/(e|q)\/|^\/tools\/story/
+
 export default function Layout() {
   const [open, setOpen] = useState(false)
   const [fabHidden, setFabHidden] = useState(false)
@@ -129,18 +132,20 @@ export default function Layout() {
       </main>
 
       {/* スマホ: いつでも質問できる浮きボタン。下へ読み進める間は引っ込め、上へ戻すと出す（本文を隠さないため・2026-09-25） */}
-      <a
-        href={LINKS.line}
-        target="_blank"
-        rel="noreferrer"
-        className={`md:hidden fixed bottom-4 right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-sky px-4 text-base font-bold text-ink transition-transform duration-200 motion-reduce:transition-none ${
-          fabHidden ? 'translate-y-24' : 'translate-y-0'
-        }`}
-        aria-label="LINEで質問する"
-        tabIndex={fabHidden ? -1 : 0}
-      >
-        <MessageCircle size={18} /> 質問する
-      </a>
+      {!READING.test(pathname) && (
+        <a
+          href={LINKS.line}
+          target="_blank"
+          rel="noreferrer"
+          className={`md:hidden fixed bottom-4 right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-sky px-4 text-base font-bold text-ink transition-transform duration-200 motion-reduce:transition-none ${
+            fabHidden ? 'translate-y-24' : 'translate-y-0'
+          }`}
+          aria-label="LINEで質問する"
+          tabIndex={fabHidden ? -1 : 0}
+        >
+          <MessageCircle size={18} /> 質問する
+        </a>
+      )}
 
       <footer className="mt-16">
         <Hill dir="up" className="-mb-px h-4 text-butter md:h-8" />

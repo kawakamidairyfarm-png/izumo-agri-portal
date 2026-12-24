@@ -92,7 +92,7 @@ export default function Live() {
           </a>
           <p className="mt-4 text-sm text-ink">
             牛舎の話をメールでも受け取りたい人は{' '}
-            <a href={LINKS.newsletter} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
+            <a href={LINKS.newsletter} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-1 font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
               <Mail size={14} /> 無料メルマガ
             </a>
             へ。

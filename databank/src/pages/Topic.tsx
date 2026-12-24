@@ -104,7 +104,7 @@ export default function TopicPage() {
                   return (
                     <li key={i} className="text-sm leading-relaxed">
                       {ep ? (
-                        <Link to={`/q/${qaId(q.q)}`} className="font-bold text-ink hover:text-orange-deep">
+                        <Link to={`/q/${qaId(q.q)}`} className="tap inline-block font-bold text-ink hover:text-orange-deep">
                           {q.q}
                         </Link>
                       ) : (
@@ -139,7 +139,7 @@ export default function TopicPage() {
               <ul className="mt-3 space-y-2">
                 {stairs.map((s) => (
                   <li key={s.key}>
-                    <Link to={`/stair/${s.key}`} className="font-bold text-ink hover:text-orange-deep">
+                    <Link to={`/stair/${s.key}`} className="tap inline-block font-bold text-ink hover:text-orange-deep">
                       {s.title} →
                     </Link>
                   </li>
@@ -153,7 +153,7 @@ export default function TopicPage() {
               <ul className="mt-3 space-y-2">
                 {flows.map((f) => (
                   <li key={f.key}>
-                    <Link to={`/flow/${f.key}`} className="font-bold hover:underline">
+                    <Link to={`/flow/${f.key}`} className="tap inline-block font-bold hover:underline">
                       {f.title} →
                     </Link>
                   </li>

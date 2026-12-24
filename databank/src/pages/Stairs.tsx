@@ -50,7 +50,7 @@ export function StairsIndex() {
           <section key={au}>
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="h-article">{AUDIENCE_LABEL[au]}</h2>
-              <Link to={au === 'consumer' ? '/for-consumers' : '/for-students'} className="text-sm font-bold text-orange-deep hover:underline">
+              <Link to={au === 'consumer' ? '/for-consumers' : '/for-students'} className="tap text-sm font-bold text-orange-deep hover:underline">
                 {au === 'consumer' ? '飲む人の入口へ' : '志す人の入口へ'}
               </Link>
             </div>
@@ -107,7 +107,7 @@ export function StairDetail() {
               <span className="text-2xl font-bold text-orange-deep">{i + 1}</span>
               <div>
                 <h2 className="h-article">
-                  <Link to={`/t/${p.topic.key}`} className="hover:text-orange-deep">
+                  <Link to={`/t/${p.topic.key}`} className="tap hover:text-orange-deep">
                     {p.topic.label}
                   </Link>
                 </h2>
@@ -145,18 +145,18 @@ export function StairDetail() {
 
       <div className="mt-6 flex flex-wrap justify-between gap-3 text-sm font-bold">
         {prev ? (
-          <Link to={`/stair/${prev.key}`} className="inline-flex items-center gap-1 text-orange-deep hover:text-ink">
+          <Link to={`/stair/${prev.key}`} className="tap inline-flex items-center gap-1 text-orange-deep hover:text-ink">
             <ArrowLeft size={16} /> {n - 1} 段目: {prev.title}
           </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <Link to={`/stair/${next.key}`} className="inline-flex items-center gap-1 text-orange-deep hover:text-ink text-right">
+          <Link to={`/stair/${next.key}`} className="tap inline-flex items-center gap-1 text-orange-deep hover:text-ink text-right">
             {n + 1} 段目: {next.title} <ArrowRight size={16} />
           </Link>
         ) : (
-          <Link to="/stairs" className="inline-flex items-center gap-1 text-orange-deep hover:text-ink">
+          <Link to="/stairs" className="tap inline-flex items-center gap-1 text-orange-deep hover:text-ink">
             ほかの段を見る <ArrowRight size={16} />
           </Link>
         )}

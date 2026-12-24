@@ -160,7 +160,7 @@ export default function NextSteps({
                     href={s.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1.5 inline-block text-sm font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink"
+                    className="tap mt-1.5 inline-block text-sm font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink"
                   >
                     {s.cta}
                   </a>

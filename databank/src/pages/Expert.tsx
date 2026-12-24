@@ -90,7 +90,7 @@ export default function Expert() {
                 <a href={LINKS.farmEchoHearing} target="_blank" rel="noreferrer" className="btn-primary">
                   ヒアリングシートを送る（無料お試し）
                 </a>
-                <a href={LINKS.notePlanFarmEcho} target="_blank" rel="noreferrer" className="text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
+                <a href={LINKS.notePlanFarmEcho} target="_blank" rel="noreferrer" className="tap text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
                   FarmEchoの説明と分析の例を読む
                 </a>
               </div>

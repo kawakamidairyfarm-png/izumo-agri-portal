@@ -99,6 +99,15 @@ p, li, dd, blockquote {
   .link-more {
     @apply inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline decoration-orange decoration-2 underline-offset-[6px] hover:text-orange-deep;
   }
+  /* 字だけのリンク。見た目は変えず、指で押せる範囲だけを上下に広げて44px前後にする（2026-12-24） */
+  .tap {
+    @apply relative;
+  }
+  .tap::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
   /* テーマや言葉の札 */
   .chip {
     @apply inline-flex min-h-11 items-center gap-1.5 rounded-full bg-mist px-4 text-base font-bold leading-snug text-ink transition-colors hover:bg-butter;

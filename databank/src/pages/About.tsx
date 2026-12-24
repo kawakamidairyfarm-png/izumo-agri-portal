@@ -138,7 +138,7 @@ export default function About() {
             <a href={LINKS.noteSubscribe} target="_blank" rel="noreferrer" className="btn-primary">
               プランを見る（note）
             </a>
-            <a href={LINKS.line} target="_blank" rel="noreferrer" className="text-sm font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
+            <a href={LINKS.line} target="_blank" rel="noreferrer" className="tap text-sm font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
               LINEで相談する
             </a>
           </div>
@@ -151,7 +151,7 @@ export default function About() {
             <a href={LINKS.line} target="_blank" rel="noreferrer" className="btn-line">
               <MessageCircle size={18} /> LINEで質問する
             </a>
-            <a href={LINKS.recruit} target="_blank" rel="noreferrer" className="text-sm font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
+            <a href={LINKS.recruit} target="_blank" rel="noreferrer" className="tap text-sm font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
               研修生募集ページを見る
             </a>
           </div>

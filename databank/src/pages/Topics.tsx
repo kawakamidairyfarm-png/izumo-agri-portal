@@ -97,7 +97,7 @@ export function FlowDetail() {
               <span className="text-2xl font-bold text-orange-deep">{i + 1}</span>
               <div>
                 <h2 className="h-article">
-                  <Link to={`/t/${s.topic.key}`} className="hover:text-orange-deep">
+                  <Link to={`/t/${s.topic.key}`} className="tap hover:text-orange-deep">
                     {s.topic.label}
                   </Link>
                 </h2>

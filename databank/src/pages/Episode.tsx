@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronDown, ChevronUp, Headphones, Info, Quote, Youtube } from 'lucide-react'
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronDown, ChevronUp, Headphones, Info, MessageCircle, Quote, Youtube } from 'lucide-react'
 import EpisodeCard from '../components/EpisodeCard'
 import { EPISODES, TOPICS, findEpisode, formatDate, paragraphs as toParagraphs } from '../lib/data'
 import { LINKS, noteLinkFor, spotifyLinkFor, youtubeLinkFor } from '../lib/links'
@@ -261,6 +261,13 @@ export default function EpisodePage() {
           )}
         </section>
       )}
+
+      {/* スマホ: 固定だった「質問する」を、読み終わりの位置に置く（本文に重ねないため・2026-12-24）。PC は上のメニューにある */}
+      <p className="mt-8 md:hidden">
+        <a href={LINKS.line} target="_blank" rel="noreferrer" className="btn-line border-2 border-ink px-4" aria-label="LINEで質問する">
+          <MessageCircle size={18} aria-hidden="true" /> 質問する
+        </a>
+      </p>
 
       {/* noteの有料記事になっている回は、このサイトに全文を置いていない＝どこで読めるかを正直に案内する */}
       {episode.paidNote && (
