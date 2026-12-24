@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Compass, HandHeart, HelpCircle } from 'lucide-react'
+import { PageHero } from '../components/PageHead'
 import Section from '../components/Section'
 import EpisodeCard from '../components/EpisodeCard'
 import SearchBox from '../components/SearchBox'
 import NextSteps from '../components/NextSteps'
-import { ARTICLES, GROUPS, episodesForTopic, leadOf, paragraphs, stats } from '../lib/data'
+import { ARTICLES, GROUPS, episodesForTopic, leadOf, stats } from '../lib/data'
 import { StairLadder } from './Stairs'
 import { PATHS, resolvePath } from '../lib/paths'
 
@@ -14,7 +15,7 @@ function Hero({
   lead,
   placeholder,
   hint,
-  dark = false,
+  tone,
 }: {
   eyebrow: string
   title: string
@@ -23,24 +24,15 @@ function Hero({
   placeholder?: string
   /** 検索窓の下の添え書き */
   hint?: string
-  dark?: boolean
+  tone: 'butter' | 'sky'
 }) {
   return (
-    <section className={dark ? 'bg-moss-900 text-white' : 'bg-moss-50'}>
-      <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-        <p className={`text-sm font-bold ${dark ? 'text-hay-300' : 'text-moss-700'}`}>{eyebrow}</p>
-        <h1 className="mt-2 font-serif text-h1 font-bold [text-wrap:balance]">{title}</h1>
-        {paragraphs(lead).map((t, i) => (
-          <p key={i} className={`${i === 0 ? 'mt-4' : 'mt-2'} max-w-prose text-base md:text-[17px] ${dark ? 'text-white' : 'text-ink-700'}`}>
-            {t}
-          </p>
-        ))}
-        <div className="mt-6 max-w-xl">
-          <SearchBox placeholder={placeholder} />
-          {hint && <p className={`mt-2 text-sm ${dark ? 'text-white' : 'text-ink-500'}`}>{hint}</p>}
-        </div>
+    <PageHero tone={tone} eyebrow={eyebrow} title={title} lead={lead} width="max-w-5xl">
+      <div className="mt-6 max-w-xl">
+        <SearchBox placeholder={placeholder} />
+        {hint && <p className="mt-2 text-sm text-ink">{hint}</p>}
       </div>
-    </section>
+    </PageHero>
   )
 }
 
@@ -50,7 +42,7 @@ export function ForStudents() {
   return (
     <>
       <Hero
-        dark
+        tone="sky"
         eyebrow="はじめに ── 酪農を志す人へ"
         title="酪農家になるための、読む順番。"
         lead="川上牧場は毎年、研修生と高校生・中学生を受け入れています。配信では、その人たちに実際に話してきたことをそのまま語っています。就農の準備、資金、資格、牛の健康、飼料設計、改良。迷わないように、読む順番を決めました。"
@@ -61,17 +53,17 @@ export function ForStudents() {
       </Section>
 
       <Section title="学ぶ順番" lead="迷ったら、この順で。">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
           {paths.map((p) => (
             <Link
               key={p.key}
               to={`/paths/${p.key}`}
-              className="rounded-3xl bg-white border border-cream-200 p-6 shadow-card hover:border-moss-300 hover:-translate-y-0.5 transition-all"
+              className="sheet"
             >
-              <p className="text-sm font-bold text-moss-700">{resolvePath(p).length} 回</p>
-              <h3 className="mt-1 text-h3 font-bold text-ink-900">{p.title}</h3>
-              <p className="mt-2 text-base text-ink-700">{p.lead}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-base font-bold text-moss-700 underline decoration-moss-300 underline-offset-4">
+              <p className="text-sm font-bold text-orange-deep">{resolvePath(p).length} 回</p>
+              <h3 className="mt-1 text-h3 font-bold text-ink">{p.title}</h3>
+              <p className="mt-2 text-base text-ink">{p.lead}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-base font-bold text-orange-deep underline decoration-orange underline-offset-4">
                 読み始める <ArrowRight size={16} />
               </span>
             </Link>
@@ -84,21 +76,21 @@ export function ForStudents() {
           {GROUPS.filter((g) => g.audience !== 'consumer')
             .flatMap((g) => g.subs)
             .map((t) => (
-              <Link key={t.key} to={`/t/${t.key}`} className="inline-flex min-h-11 items-center rounded-full bg-white border border-cream-200 px-4 text-base font-medium hover:border-moss-300">
-                {t.label} <span className="text-ink-500">{episodesForTopic(t.key).length}</span>
+              <Link key={t.key} to={`/t/${t.key}`} className="chip">
+                {t.label} <span className="text-ink-soft">{episodesForTopic(t.key).length}</span>
               </Link>
             ))}
-          <Link to="/browse?series=trainee" className="inline-flex min-h-11 items-center rounded-full bg-hay-100 border border-hay-300/60 px-4 text-base font-medium hover:border-hay-500">
+          <Link to="/browse?series=trainee" className="chip">
             研修生と配信シリーズ
           </Link>
-          <Link to="/browse?series=lecture2021" className="inline-flex min-h-11 items-center rounded-full bg-hay-100 border border-hay-300/60 px-4 text-base font-medium hover:border-hay-500">
+          <Link to="/browse?series=lecture2021" className="chip">
             2021年 研修講義（飼料・遺伝）
           </Link>
         </div>
       </Section>
 
       <Section title="要約つきの回" more={{ to: '/browse?audience=student&has=article', label: 'もっと見る' }}>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
           {picks.map((e) => (
             <EpisodeCard key={e.id} episode={e} />
           ))}
@@ -119,6 +111,7 @@ export function ForConsumers() {
   return (
     <>
       <Hero
+        tone="butter"
         eyebrow="牛乳を飲む人へ"
         title="牛乳の「なぜ？」に、酪農家が答えます。"
         lead="原価はいくら？ なぜバターだけ高い？ 給食の牛乳とスーパーの牛乳は何が違う？ 雄の子牛はどうなる？ 牧場に届いた質問に、出雲の酪農家が毎朝の配信で答えてきた記録です。登録もお金も要りません。"
@@ -131,38 +124,38 @@ export function ForConsumers() {
       </Section>
 
       <Section title="よくある質問" lead="配信で実際に答えた質問から。" more={{ to: '/questions', label: '届いた質問をすべて見る' }}>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
           {qas.map((x, i) => (
-            <Link key={i} to={`/e/${x.episode.id}`} className="rounded-2xl bg-white border border-cream-200 p-5 shadow-card hover:border-moss-300 transition-colors">
-              <p className="inline-flex items-start gap-2 font-bold text-ink-900">
-                <HelpCircle size={18} className="shrink-0 mt-0.5 text-moss-700" />
+            <Link key={i} to={`/e/${x.episode.id}`} className="sheet">
+              <p className="inline-flex items-start gap-2 font-bold text-ink">
+                <HelpCircle size={18} className="shrink-0 mt-0.5 text-orange-deep" />
                 {x.q}
               </p>
-              <p className="mt-2 text-base text-ink-700">{leadOf(x.a)}</p>
-              <p className="mt-2 text-sm text-ink-500">出典：{x.episode.title}</p>
+              <p className="mt-2 text-base text-ink">{leadOf(x.a)}</p>
+              <p className="mt-2 text-sm text-ink-soft">出典：{x.episode.title}</p>
             </Link>
           ))}
         </div>
       </Section>
 
       <Section title="読む順番">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
           {paths.map((p) => (
             <Link
               key={p.key}
               to={`/paths/${p.key}`}
-              className="rounded-3xl bg-white border border-cream-200 p-6 shadow-card hover:border-moss-300 hover:-translate-y-0.5 transition-all"
+              className="sheet"
             >
-              <p className="text-sm font-bold text-moss-700">{resolvePath(p).length} 回</p>
-              <h3 className="mt-1 text-h3 font-bold text-ink-900">{p.title}</h3>
-              <p className="mt-2 text-base text-ink-700">{p.lead}</p>
+              <p className="text-sm font-bold text-orange-deep">{resolvePath(p).length} 回</p>
+              <h3 className="mt-1 text-h3 font-bold text-ink">{p.title}</h3>
+              <p className="mt-2 text-base text-ink">{p.lead}</p>
             </Link>
           ))}
         </div>
       </Section>
 
       <Section title="要約つきの回" more={{ to: '/browse?audience=consumer&has=article', label: 'もっと見る' }}>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
           {picks.map((e) => (
             <EpisodeCard key={e.id} episode={e} />
           ))}
@@ -170,13 +163,13 @@ export function ForConsumers() {
       </Section>
 
       {/* 消費者版シミュレーターの紹介カードへ（/tools/#consumer。2026-11-27） */}
-      <section className="mx-auto max-w-6xl px-4 pb-10">
-        <div className="rounded-3xl bg-white border border-cream-200 p-6 md:p-8 shadow-card">
+      <section className="mx-auto max-w-5xl px-4 pb-10">
+        <div className="sheet">
           <div className="flex items-start gap-3">
-            <Compass className="text-moss-700 shrink-0 mt-1" />
+            <Compass className="text-orange-deep shrink-0 mt-1" />
             <div>
-              <h2 className="text-h3 font-bold text-ink-900">自分と酪農の関わり方を、振り返ってみる</h2>
-              <p className="mt-1 text-base text-ink-700">
+              <h2 className="text-h3 font-bold text-ink">自分と酪農の関わり方を、振り返ってみる</h2>
+              <p className="mt-1 text-base text-ink">
                 買い方・食べ方・知る・つながる・お金の回し方・伝える。6つの視点で今の自分を振り返る、牛乳を飲む人向けのシミュレーターがあります。
               </p>
               <Link to="/tools#consumer" className="link-more mt-1 text-base">
@@ -189,13 +182,13 @@ export function ForConsumers() {
 
       <NextSteps audience="consumer" />
 
-      <section className="mx-auto max-w-6xl px-4 pb-4">
-        <div className="rounded-3xl bg-hay-100 border border-hay-300/60 p-6 md:p-8">
+      <section className="mx-auto max-w-5xl px-4 pb-4">
+        <div className="bg-butter-pale panel">
           <div className="flex items-start gap-3">
-            <HandHeart className="text-hay-700 shrink-0 mt-1" />
+            <HandHeart className="text-orange-deep shrink-0 mt-1" />
             <div>
-              <h2 className="text-h3 font-bold text-ink-900">買う以外の応援もあります</h2>
-              <p className="mt-1 text-base text-ink-700">
+              <h2 className="text-h3 font-bold text-ink">買う以外の応援もあります</h2>
+              <p className="mt-1 text-base text-ink">
                 配信を聴く、コメントを残す、牧場のことを誰かに話す。それだけで酪農家の力になると、配信で何度も語られています。
               </p>
               <Link to="/e/2026-03-21_support-beyond-buying" className="link-more mt-1 text-base">

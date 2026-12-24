@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { PageHero } from '../components/PageHead'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ShieldAlert } from 'lucide-react'
 import data from '../../data/tools.json'
 import story from '../../data/tools-story.json'
@@ -13,35 +14,31 @@ const TOOLS = data.tools as Tool[]
 export default function Tools() {
   return (
     <>
-      <section className="bg-moss-50">
-        <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-          <p className="text-sm font-bold text-moss-700">川上牧場がつくったシミュレーター</p>
-          <h1 className="mt-2 font-serif text-3xl md:text-4xl font-bold leading-tight text-ink-900">酪農の未来を考えるツール</h1>
-          <p className="mt-4 max-w-2xl leading-relaxed text-ink-700">
-            牛乳を飲む人と、牛乳をつくる人。それぞれの立場から、今の自分と、これからの一歩を考える2つのシミュレーターです。
-          </p>
-        </div>
-      </section>
+      <PageHero tone="butter" width="max-w-5xl" eyebrow="川上牧場がつくったシミュレーター" title="酪農の未来を考えるツール">
+        <p className="mt-4 max-w-prose text-base text-ink md:text-[17px]">
+          牛乳を飲む人と、牛乳をつくる人。それぞれの立場から、今の自分と、これからの一歩を考える2つのシミュレーターです。
+        </p>
+      </PageHero>
 
-      <section className="mx-auto max-w-6xl px-4 py-10">
+      <section className="mx-auto max-w-5xl px-4 py-10">
         {/* スマホでは消費者版 → 生産者版の順に縦に並ぶ（並びは tools.json の順） */}
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
           {TOOLS.map((t) => (
             <article
               key={t.key}
               id={t.key}
-              className="scroll-mt-24 flex flex-col rounded-3xl bg-white border border-cream-200 p-6 md:p-8 shadow-card"
+              className="scroll-mt-24 flex flex-col sheet"
             >
-              <p className="text-sm font-bold text-moss-700">{t.audience}</p>
-              <h2 className="mt-1 font-serif text-xl md:text-2xl font-bold text-ink-900 [text-wrap:balance]">{t.name}</h2>
-              <p className="mt-3 text-sm text-ink-700 leading-relaxed">{t.text}</p>
+              <p className="text-sm font-bold text-orange-deep">{t.audience}</p>
+              <h2 className="mt-1 text-xl md:text-2xl font-bold text-ink [text-wrap:balance]">{t.name}</h2>
+              <p className="mt-3 text-sm text-ink leading-relaxed">{t.text}</p>
               {t.url && (
                 <div className="mt-auto pt-5">
                   <a
                     href={t.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-moss-700 px-5 py-3 text-sm font-bold text-white hover:bg-moss-900 transition-colors"
+                    className="btn-primary"
                   >
                     {t.cta} <ArrowUpRight size={18} />
                   </a>
@@ -51,36 +48,36 @@ export default function Tools() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-3xl bg-cream-50 border border-cream-200 p-6 md:p-8">
-          <h2 className="font-serif text-xl font-bold text-ink-900">使い方</h2>
-          {data.facts && <p className="mt-2 text-sm font-bold text-moss-700">{data.facts}</p>}
-          <ol className="mt-3 grid gap-2 text-sm text-ink-700 leading-relaxed md:grid-cols-3">
-            <li className="rounded-2xl bg-white border border-cream-200 p-4">
-              <span className="font-bold text-moss-700">1.</span> 6つの視点を、10段階で選ぶ（いまの位置と、目指したい姿）
+        <div className="mt-10 sheet">
+          <h2 className="h-article">使い方</h2>
+          {data.facts && <p className="mt-2 text-sm font-bold text-orange-deep">{data.facts}</p>}
+          <ol className="mt-3 grid gap-2 text-sm text-ink leading-relaxed md:grid-cols-3">
+            <li className="sheet">
+              <span className="font-bold text-orange-deep">1.</span> 6つの視点を、10段階で選ぶ（いまの位置と、目指したい姿）
             </li>
-            <li className="rounded-2xl bg-white border border-cream-200 p-4">
-              <span className="font-bold text-moss-700">2.</span> 結果を見る
+            <li className="sheet">
+              <span className="font-bold text-orange-deep">2.</span> 結果を見る
             </li>
-            <li className="rounded-2xl bg-white border border-cream-200 p-4">
-              <span className="font-bold text-moss-700">3.</span> 必要なら、相談用の文章をコピーして、ふだん使っているAIに貼る
+            <li className="sheet">
+              <span className="font-bold text-orange-deep">3.</span> 必要なら、相談用の文章をコピーして、ふだん使っているAIに貼る
             </li>
           </ol>
-          <p className="mt-4 text-sm text-ink-700 leading-relaxed">
+          <p className="mt-4 text-sm text-ink leading-relaxed">
             ツールの中でAIが答えるわけではありません。相談したいときは、コピーした文章をご自分で、いつも使っているAIに貼ってください。
           </p>
-          <p className="mt-2 inline-flex items-start gap-2 text-sm text-ink-700 leading-relaxed">
-            <ShieldAlert size={18} className="shrink-0 mt-0.5 text-hay-700" />
+          <p className="mt-2 inline-flex items-start gap-2 text-sm text-ink leading-relaxed">
+            <ShieldAlert size={18} className="shrink-0 mt-0.5 text-orange-deep" />
             <span>貼る前に、名前・住所・連絡先などの個人情報や、外に出していない経営の数字が入っていないか確かめてください。</span>
           </p>
 
-          <h3 className="mt-6 font-serif text-lg font-bold text-ink-900">数字は、点数ではありません</h3>
-          <p className="mt-2 text-sm text-ink-700 leading-relaxed">
+          <h3 className="mt-6 text-lg font-bold text-ink">数字は、点数ではありません</h3>
+          <p className="mt-2 text-sm text-ink leading-relaxed">
             採点や未来の予測ではなく、いまの自分の位置と、向かいたい方向を表すものです。正解は一つではなく、玉虫色のグラデーション。人によって、牧場によって、ちょうどいい位置は違います。
           </p>
         </div>
 
         {/* 開発の背景は note のメンバーシップ記事だが、データバンクではこのサイトの中で無料で読める（/tools/story/） */}
-        <Link to="/tools/story" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-moss-700 hover:underline">
+        <Link to="/tools/story" className="mt-6 link-more">
           <BookOpen size={16} /> 開発の背景を読む（無料）
         </Link>
       </section>
@@ -103,26 +100,26 @@ export function ToolsStory() {
   const [y, m, d] = STORY.date.split('-').map(Number)
   return (
     <article className="mx-auto max-w-2xl px-4 py-10 md:py-14">
-      <Link to="/tools" className="inline-flex items-center gap-1 text-sm font-bold text-moss-700 hover:underline">
+      <Link to="/tools" className="link-more">
         <ArrowLeft size={16} /> 酪農の未来を考えるツール
       </Link>
-      <p className="mt-6 text-sm font-bold text-moss-700">開発の背景</p>
-      <h1 className="mt-1 font-serif text-2xl md:text-3xl font-bold leading-snug text-ink-900 [text-wrap:balance]">{STORY.title}</h1>
-      <p className="mt-2 text-sm text-ink-500">
+      <p className="mt-6 text-sm font-bold text-orange-deep">開発の背景</p>
+      <h1 className="mt-1 text-2xl md:text-3xl font-bold leading-snug text-ink [text-wrap:balance]">{STORY.title}</h1>
+      <p className="mt-2 text-sm text-ink-soft">
         川上哲也（川上牧場）・{y}年{m}月{d}日
       </p>
-      <p className="mt-5 rounded-2xl bg-hay-100 border border-hay-300/60 p-4 text-sm text-ink-700 leading-relaxed">
+      <p className="mt-5 bg-butter-pale text-sm text-ink leading-relaxed panel">
         この文章は、note のメンバーシップ向けに書いた記事です。酪農データバンクでは、どなたでも無料で読めます。
       </p>
 
-      <div className="mt-8 text-[17px] leading-loose text-ink-900">
+      <div className="mt-8 text-[17px] leading-loose text-ink">
         {STORY.blocks.map((b, i) =>
           b.t === 'h2' ? (
-            <h2 key={i} className="mt-12 mb-4 font-serif text-xl md:text-2xl font-bold leading-snug [text-wrap:balance]">
+            <h2 key={i} className="mt-12 mb-4 text-xl md:text-2xl font-bold leading-snug [text-wrap:balance]">
               {b.text}
             </h2>
           ) : b.t === 'h3' ? (
-            <h3 key={i} className="mt-8 mb-3 font-serif text-lg font-bold">
+            <h3 key={i} className="mt-8 mb-3 text-lg font-bold">
               {b.text}
             </h3>
           ) : b.t === 'link' ? (
@@ -131,15 +128,15 @@ export function ToolsStory() {
                 href={b.href}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-moss-700 px-5 py-3 text-sm font-bold text-white hover:bg-moss-900 transition-colors"
+                className="btn-primary"
               >
                 {b.label} <ArrowUpRight size={18} />
               </a>
             </p>
           ) : b.t === 'img' ? (
             <figure key={i} className="my-6">
-              <img src={b.src} width={b.w} height={b.h} loading="lazy" decoding="async" alt={b.caption} className="w-full h-auto rounded-xl border border-cream-200" />
-              {b.caption && <figcaption className="mt-2 text-center text-sm text-ink-500">{b.caption}</figcaption>}
+              <img src={b.src} width={b.w} height={b.h} loading="lazy" decoding="async" alt={b.caption} className="w-full h-auto rounded-panel border border-rule" />
+              {b.caption && <figcaption className="mt-2 text-center text-sm text-ink-soft">{b.caption}</figcaption>}
             </figure>
           ) : (
             <p key={i} className="my-3" dangerouslySetInnerHTML={{ __html: b.t === 'p' ? b.html : '' }} />
@@ -147,20 +144,20 @@ export function ToolsStory() {
         )}
       </div>
 
-      <div className="mt-12 rounded-3xl bg-white border border-cream-200 p-6 shadow-card">
-        <h2 className="font-serif text-lg font-bold text-ink-900">感想や診断の結果を、聞かせてください</h2>
-        <p className="mt-2 text-sm text-ink-700 leading-relaxed">「自分はこんな形になった」「この項目は納得できなかった」など、公式LINEから送れます。</p>
+      <div className="mt-12 sheet">
+        <h2 className="text-lg font-bold text-ink">感想や診断の結果を、聞かせてください</h2>
+        <p className="mt-2 text-sm text-ink leading-relaxed">「自分はこんな形になった」「この項目は納得できなかった」など、公式LINEから送れます。</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a href={LINKS.line} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-moss-700 px-5 py-3 text-sm font-bold text-white hover:bg-moss-900 transition-colors">
+          <a href={LINKS.line} target="_blank" rel="noreferrer" className="btn-primary">
             公式LINEで送る <ArrowUpRight size={18} />
           </a>
-          <Link to="/tools" className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-cream-200 px-5 py-3 text-sm font-bold text-moss-700 hover:border-moss-300">
+          <Link to="/tools" className="btn-secondary">
             2つのツールに戻る <ArrowRight size={16} />
           </Link>
         </div>
-        <p className="mt-4 text-sm text-ink-500">
+        <p className="mt-4 text-sm text-ink-soft">
           元の記事：
-          <a href={STORY.source} target="_blank" rel="noreferrer" className="underline hover:text-moss-700">
+          <a href={STORY.source} target="_blank" rel="noreferrer" className="underline hover:text-orange-deep">
             note（メンバーシップ）
           </a>
         </p>

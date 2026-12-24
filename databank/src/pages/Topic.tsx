@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { PageTitle } from '../components/PageHead'
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react'
 import EpisodeCard from '../components/EpisodeCard'
 import NextSteps from '../components/NextSteps'
@@ -32,7 +33,7 @@ export default function TopicPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <p className="font-bold">このテーマは見つかりませんでした。</p>
-        <Link to="/topics" className="mt-3 inline-flex items-center gap-1 text-moss-700 font-bold">
+        <Link to="/topics" className="mt-3 inline-flex items-center gap-1 text-orange-deep font-bold">
           <ArrowLeft size={16} /> テーマから探す
         </Link>
       </div>
@@ -43,22 +44,22 @@ export default function TopicPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <nav className="text-sm text-ink-500 flex flex-wrap items-center gap-1">
-        <Link to="/topics" className="hover:text-ink-900">テーマから探す</Link>
+      <nav aria-label="いまの場所" className="crumbs">
+        <Link to="/topics" className="hover:text-ink">テーマから探す</Link>
         <span>›</span>
         <span>{group.label}</span>
       </nav>
-      <h1 className="mt-2 font-serif text-3xl font-bold text-ink-900">{topic.label}</h1>
-      <p className="mt-2 text-ink-700 leading-relaxed">{topic.blurb}</p>
-      <p className="mt-1 text-sm text-ink-500">
+      <PageTitle shape="squash" tone="text-coral">{topic.label}</PageTitle>
+      <p className="mt-2 text-ink leading-relaxed">{topic.blurb}</p>
+      <p className="mt-1 text-sm text-ink-soft">
         {episodes.length} 回{withSummary > 0 && <>（要約つき {withSummary} 回）</>}。要約のある回から順に並べています。
       </p>
 
       {siblings.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-ink-500">同じ「{group.label}」の中：</span>
+          <span className="text-xs font-bold text-ink-soft">同じ「{group.label}」の中：</span>
           {siblings.map((s) => (
-            <Link key={s.key} to={`/t/${s.key}`} className="rounded-full border border-cream-200 bg-white px-3 py-1 text-sm font-medium text-ink-700 hover:border-moss-300 hover:text-moss-900">
+            <Link key={s.key} to={`/t/${s.key}`} className="chip">
               {s.label}
             </Link>
           ))}
@@ -68,12 +69,12 @@ export default function TopicPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
           {episodes.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-cream-200 p-8 text-center text-ink-700">
+            <div className="text-ink sheet">
               <p className="font-bold">このテーマに当たる回は、まだありません。</p>
             </div>
           ) : (
             <>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
                 {episodes.slice(0, shown).map((e) => (
                   <EpisodeCard key={e.id} episode={e} />
                 ))}
@@ -83,7 +84,7 @@ export default function TopicPage() {
                   <button
                     type="button"
                     onClick={() => setShown((n) => n + PAGE)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-white border border-cream-200 px-5 py-2.5 text-sm font-bold text-ink-900 hover:border-moss-300"
+                    className="btn-secondary"
                   >
                     <ChevronDown size={16} /> さらに見る（残り {episodes.length - shown} 回）
                   </button>
@@ -95,36 +96,36 @@ export default function TopicPage() {
 
         <aside className="space-y-6">
           {questions.length > 0 && (
-            <section className="rounded-2xl bg-white border border-cream-200 p-5">
-              <h2 className="text-sm font-bold text-moss-700">このテーマに届いた質問</h2>
+            <section className="sheet">
+              <h2 className="text-sm font-bold text-orange-deep">このテーマに届いた質問</h2>
               <ul className="mt-3 space-y-3">
                 {questions.map((q, i) => {
                   const ep = BY_TRANSCRIPT.get(q.key)
                   return (
                     <li key={i} className="text-sm leading-relaxed">
                       {ep ? (
-                        <Link to={`/q/${qaId(q.q)}`} className="font-bold text-ink-900 hover:text-moss-700">
+                        <Link to={`/q/${qaId(q.q)}`} className="font-bold text-ink hover:text-orange-deep">
                           {q.q}
                         </Link>
                       ) : (
-                        <p className="font-bold text-ink-900">{q.q}</p>
+                        <p className="font-bold text-ink">{q.q}</p>
                       )}
                     </li>
                   )
                 })}
               </ul>
-              <Link to="/questions" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-moss-700 hover:text-moss-900">
+              <Link to="/questions" className="mt-1 link-more text-sm">
                 届いた質問をすべて見る <ArrowRight size={12} />
               </Link>
             </section>
           )}
           {terms.length > 0 && (
-            <section className="rounded-2xl bg-white border border-cream-200 p-5">
-              <h2 className="text-sm font-bold text-moss-700">このテーマのことば</h2>
+            <section className="sheet">
+              <h2 className="text-sm font-bold text-orange-deep">このテーマのことば</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {terms.map((t) => (
                   <li key={t.term}>
-                    <Link to={`/terms?q=${encodeURIComponent(t.term)}`} className="inline-block rounded-full bg-cream-100 px-3 py-1 text-sm text-ink-900 hover:bg-moss-50">
+                    <Link to={`/terms?q=${encodeURIComponent(t.term)}`} className="chip">
                       {t.term}
                     </Link>
                   </li>
@@ -133,12 +134,12 @@ export default function TopicPage() {
             </section>
           )}
           {stairs.length > 0 && (
-            <section className="rounded-2xl bg-white border border-cream-200 p-5">
-              <h2 className="text-sm font-bold text-moss-700">このテーマが入っている段</h2>
+            <section className="sheet">
+              <h2 className="text-sm font-bold text-orange-deep">このテーマが入っている段</h2>
               <ul className="mt-3 space-y-2">
                 {stairs.map((s) => (
                   <li key={s.key}>
-                    <Link to={`/stair/${s.key}`} className="font-serif font-bold text-ink-900 hover:text-moss-700">
+                    <Link to={`/stair/${s.key}`} className="font-bold text-ink hover:text-orange-deep">
                       {s.title} →
                     </Link>
                   </li>
@@ -147,12 +148,12 @@ export default function TopicPage() {
             </section>
           )}
           {flows.length > 0 && (
-            <section className="rounded-2xl bg-moss-700 text-white p-5">
-              <h2 className="text-sm font-bold text-hay-300">このテーマが入っている流れ</h2>
+            <section className="bg-sky text-ink panel">
+              <h2 className="text-sm font-bold text-ink">このテーマが入っている流れ</h2>
               <ul className="mt-3 space-y-2">
                 {flows.map((f) => (
                   <li key={f.key}>
-                    <Link to={`/flow/${f.key}`} className="font-serif font-bold hover:text-hay-300">
+                    <Link to={`/flow/${f.key}`} className="font-bold hover:underline">
                       {f.title} →
                     </Link>
                   </li>

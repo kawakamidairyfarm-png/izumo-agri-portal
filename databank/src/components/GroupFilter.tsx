@@ -32,11 +32,9 @@ export default function GroupFilter({
               type="button"
               onClick={() => onChange(c.key)}
               aria-pressed={on}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors ${
-                on ? 'border-moss-700 bg-moss-700 text-white' : 'border-cream-200 bg-white text-ink-700 hover:border-moss-300'
-              }`}
+              className={`chip shrink-0 whitespace-nowrap ${on ? 'chip-on' : ''}`}
             >
-              {c.label} <span className={on ? 'font-normal text-white/80' : 'font-normal text-ink-500'}>{c.n}</span>
+              {c.label} <span className="font-normal text-ink-soft">{c.n}</span>
             </button>
           )
         })}
@@ -53,7 +51,7 @@ export function MoreButton({ rest, onClick }: { rest: number; onClick: () => voi
       <button
         type="button"
         onClick={onClick}
-        className="inline-flex items-center gap-2 rounded-xl bg-white border border-cream-200 px-5 py-3 text-sm font-bold text-ink-900 hover:border-moss-300"
+        className="btn-secondary"
       >
         もっと見る（残り {rest} 件）
       </button>

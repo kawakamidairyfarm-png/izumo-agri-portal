@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { PageHero } from '../components/PageHead'
 import { ArrowRight, BookOpen, MessageCircle, School } from 'lucide-react'
 import { findEpisode, formatDate, topicByKey } from '../lib/data'
 import { LINKS } from '../lib/links'
@@ -83,37 +84,25 @@ function chunks(text: string, max = 60): string[] {
 export default function ForSchools() {
   return (
     <>
-      <section className="bg-moss-50">
-        <div className="mx-auto max-w-4xl px-4 py-10 md:py-14">
-          <p className="inline-flex items-center gap-1.5 text-sm font-bold text-moss-700">
-            <School size={16} /> 学校の先生・栄養士の方へ
-          </p>
-          <h1 className="mt-2 font-serif text-3xl md:text-4xl font-bold leading-tight text-ink-900 [text-wrap:balance]">
-            子どもの「なぜ？」に、
-            <br />
-            酪農家が答えた記録を
-            <br className="md:hidden" />
-            授業と給食に。
-          </h1>
-          <p className="mt-4 max-w-2xl leading-relaxed text-ink-700">
-            給食の牛乳の味、牛乳が白いわけ、牛はずっとミルクを出すのか。牧場に届いた質問に、島根県出雲市の酪農家が毎朝の配信で答えてきました。
-          </p>
-          <p className="mt-2 max-w-2xl leading-relaxed text-ink-700">
-            給食だより、食育の時間、調べ学習で使えそうな質問を、テーマごとに選んでいます。登録なし・無料で読めます。
-          </p>
-        </div>
-      </section>
+      <PageHero tone="leaf" width="max-w-4xl" eyebrow={<span className="inline-flex items-center gap-1.5"><School size={16} /> 学校の先生・栄養士の方へ</span>} title={<>子どもの「なぜ？」に、<br />酪農家が答えた記録を<br className="md:hidden" />授業と給食に。</>}>
+        <p className="mt-4 max-w-prose text-base text-ink md:text-[17px]">
+          給食の牛乳の味、牛乳が白いわけ、牛はずっとミルクを出すのか。牧場に届いた質問に、島根県出雲市の酪農家が毎朝の配信で答えてきました。
+        </p>
+        <p className="mt-2 max-w-prose text-base text-ink md:text-[17px]">
+          給食だより、食育の時間、調べ学習で使えそうな質問を、テーマごとに選んでいます。登録なし・無料で読めます。
+        </p>
+      </PageHero>
 
       <div className="mx-auto max-w-4xl px-4 py-10">
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="grid gap-x-8 gap-y-4 md:grid-cols-3">
           {[
             ['給食だよりに', '1問ずつ、質問と答えの要約があります。短く紹介できます。'],
             ['食育の時間に', '回のページで、配信の全文や音声までたどれます。'],
             ['調べ学習に', '「テーマ」から、同じ話題の回をまとめて探せます。'],
           ].map(([h, p]) => (
-            <div key={h} className="rounded-2xl bg-white border border-cream-200 p-5">
-              <p className="font-serif text-lg font-bold text-ink-900">{h}</p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-700">{p}</p>
+            <div key={h} className="sheet">
+              <p className="text-lg font-bold text-ink">{h}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink">{p}</p>
             </div>
           ))}
         </section>
@@ -131,20 +120,20 @@ export default function ForSchools() {
           return (
             <section key={set.title} className="mt-12">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-serif text-2xl font-bold text-ink-900">{set.title}</h2>
+                <h2 className="text-2xl font-bold text-ink">{set.title}</h2>
                 {topic && (
-                  <Link to={`/t/${topic.key}`} className="inline-flex items-center gap-1 text-sm font-bold text-moss-700 hover:underline">
+                  <Link to={`/t/${topic.key}`} className="link-more">
                     「{topic.label}」の回をすべて見る <ArrowRight size={14} />
                   </Link>
                 )}
               </div>
-              <p className="mt-1 text-sm text-ink-700">{set.lead}</p>
+              <p className="mt-1 text-sm text-ink">{set.lead}</p>
               <ul className="mt-4 space-y-3">
                 {rows.map((r) => (
                   <li key={r.q}>
-                    <Link to={`/q/${qaId(r.q)}`} className="group block rounded-2xl bg-white border border-cream-200 p-5 shadow-card hover:border-moss-300">
-                      <p className="font-bold text-ink-900 group-hover:text-moss-700">Q. {r.q}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-ink-700">
+                    <Link to={`/q/${qaId(r.q)}`} className="group sheet">
+                      <p className="font-bold text-ink group-hover:text-orange-deep">Q. {r.q}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-ink">
                         {chunks(r.a).map((c, i) => (
                           <span key={i}>
                             {i > 0 && <br />}
@@ -152,7 +141,7 @@ export default function ForSchools() {
                           </span>
                         ))}
                       </p>
-                      <p className="mt-2 text-xs text-ink-500">
+                      <p className="mt-2 text-xs text-ink-soft">
                         <time dateTime={r.e.date}>{formatDate(r.e.date)}</time>の配信「{r.e.title}」より
                       </p>
                     </Link>
@@ -163,28 +152,28 @@ export default function ForSchools() {
           )
         })}
 
-        <section className="mt-12 rounded-2xl bg-white border border-cream-200 p-6">
-          <h2 className="font-serif text-xl font-bold text-ink-900">紹介するときは</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-700">
+        <section className="mt-12 sheet">
+          <h2 className="h-article">紹介するときは</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink">
             授業や給食だよりで紹介するときは、出典として回の題名と配信日を添えてください。答えは配信した時点の川上牧場の経験と意見です。数字や制度は変わることがあるので、各ページの「読むときの注意」もあわせてご覧ください。
           </p>
-          <p className="mt-3 rounded-xl bg-cream-100 px-4 py-3 text-sm text-ink-900">
+          <p className="mt-3 bg-mist px-4 py-3 text-sm text-ink">
             出典の書き方の例：川上牧場 酪農データバンク「給食の牛乳とスーパーの牛乳、味が違うのはなぜ？」（2025年12月1日の配信）
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-700">
+          <p className="mt-3 text-sm leading-relaxed text-ink">
             印刷物へのまとまった掲載や、教材としての利用、見学・職場体験のご相談は、公式LINEからお送りください。
           </p>
         </section>
 
-        <section className="mt-8 rounded-2xl bg-moss-900 p-6 text-white">
-          <p className="text-sm font-bold text-hay-100">子どもたちの「なぜ？」を送ってください</p>
-          <h2 className="mt-1 font-serif text-xl font-bold [text-wrap:balance]">クラスで出た疑問に、毎朝の配信で答えることがあります。</h2>
-          <p className="mt-2 text-sm leading-relaxed text-white/90">答えた回は、このサイトに加わります。あなたの質問が、誰かの牛乳をもっとおいしくする。</p>
+        <section className="mt-8 bg-butter text-ink panel">
+          <p className="text-sm font-bold text-ink">子どもたちの「なぜ？」を送ってください</p>
+          <h2 className="mt-1 text-xl font-bold [text-wrap:balance]">クラスで出た疑問に、毎朝の配信で答えることがあります。</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink">答えた回は、このサイトに加わります。あなたの質問が、誰かの牛乳をもっとおいしくする。</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href={LINKS.line} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-line px-5 py-3 text-sm font-bold text-white hover:bg-line-dark">
+            <a href={LINKS.line} target="_blank" rel="noreferrer" className="btn-line">
               <MessageCircle size={18} /> 質問・相談を送る（LINE）
             </a>
-            <Link to="/questions" className="inline-flex items-center gap-1 text-sm font-bold text-white underline decoration-white/60 underline-offset-4">
+            <Link to="/questions" className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-orange underline-offset-4">
               <BookOpen size={16} /> 届いた質問をすべて見る
             </Link>
           </div>

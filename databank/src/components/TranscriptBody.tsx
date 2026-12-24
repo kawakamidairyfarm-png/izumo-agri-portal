@@ -10,7 +10,7 @@ export default function TranscriptBody({ text }: { text: string }) {
   const blocks = parseTranscript(text)
   const narrow = useNarrow()
   return (
-    <div className="prose-transcript space-y-4 text-base leading-[1.85] text-ink-700">
+    <div className="prose-transcript space-y-4 text-base leading-[1.85] text-ink">
       {blocks.map((b, i) => {
         switch (b.kind) {
           case 'heading':
@@ -18,18 +18,18 @@ export default function TranscriptBody({ text }: { text: string }) {
               <h3
                 key={i}
                 id={`sec-${i}`}
-                className="scroll-mt-20 pt-4 first:pt-0 font-serif text-lg font-bold text-ink-900 [text-wrap:balance]"
+                className="scroll-mt-20 pt-4 first:pt-0 text-lg font-bold text-ink [text-wrap:balance]"
               >
                 {b.text}
               </h3>
             )
           case 'quote':
             return (
-              <figure key={i} className="rounded-2xl bg-cream-50 border border-cream-200 px-5 py-4">
-                <figcaption className="flex items-center gap-1.5 text-xs font-bold text-moss-700">
+              <figure key={i} className="border-l-4 border-butter py-1 pl-4">
+                <figcaption className="flex items-center gap-1.5 text-xs font-bold text-orange-deep">
                   <Quote size={14} /> {b.who || '話し手'}
                 </figcaption>
-                <blockquote className="mt-1.5 space-y-2 text-ink-900">
+                <blockquote className="mt-1.5 space-y-2 text-ink">
                   {(narrow ? splitParagraph(b.text) : [b.text]).map((t, j) => (
                     <p key={j}>{t}</p>
                   ))}
@@ -38,11 +38,11 @@ export default function TranscriptBody({ text }: { text: string }) {
             )
           case 'question':
             return (
-              <div key={i} className="rounded-2xl bg-white border-l-4 border-moss-500 border-y border-r border-cream-200 px-5 py-4">
-                <p className="flex items-center gap-1.5 text-xs font-bold text-moss-700">
-                  <HelpCircle size={14} /> 質問{b.who && <span className="text-ink-500 font-medium">{b.who}</span>}
+              <div key={i} className="border-l-4 border-sky bg-sky-pale px-4 py-3">
+                <p className="flex items-center gap-1.5 text-xs font-bold text-orange-deep">
+                  <HelpCircle size={14} /> 質問{b.who && <span className="text-ink-soft font-medium">{b.who}</span>}
                 </p>
-                <div className="mt-1.5 space-y-2 font-bold text-ink-900">
+                <div className="mt-1.5 space-y-2 font-bold text-ink">
                   {(narrow ? splitParagraph(b.text) : [b.text]).map((t, j) => (
                     <p key={j}>{t}</p>
                   ))}
@@ -51,27 +51,27 @@ export default function TranscriptBody({ text }: { text: string }) {
             )
           case 'insight':
             return (
-              <figure key={i} className="rounded-2xl bg-hay-100 px-5 py-4">
-                <blockquote className="font-bold text-ink-900">
-                  <Sparkles size={14} className="mr-1.5 inline-block align-[-2px] text-hay-700" />
+              <figure key={i} className="bg-butter-pale panel">
+                <blockquote className="font-bold text-ink">
+                  <Sparkles size={14} className="mr-1.5 inline-block align-[-2px] text-orange-deep" />
                   {b.text}
                 </blockquote>
-                {b.who && <figcaption className="mt-1.5 text-xs font-bold text-hay-700">── {b.who}</figcaption>}
+                {b.who && <figcaption className="mt-1.5 text-xs font-bold text-orange-deep">── {b.who}</figcaption>}
               </figure>
             )
           case 'term':
             return (
-              <p key={i} className="rounded-xl bg-cream-100 px-4 py-3 text-sm">
-                {b.who && <span className="font-bold text-ink-900">{b.who}{'\u3000'}</span>}
+              <p key={i} className="bg-mist px-4 py-3 text-sm">
+                {b.who && <span className="font-bold text-ink">{b.who}{'\u3000'}</span>}
                 {b.text}
               </p>
             )
           case 'points':
             return (
-              <ul key={i} className="space-y-1.5 rounded-2xl bg-moss-50 px-5 py-4">
+              <ul key={i} className="space-y-1.5 bg-sky-pale panel">
                 {b.items.map((it, j) => (
                   <li key={j} className="flex gap-2">
-                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-moss-500" />
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
                     <span>{it}</span>
                   </li>
                 ))}

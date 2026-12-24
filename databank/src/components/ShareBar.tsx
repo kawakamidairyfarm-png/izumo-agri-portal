@@ -38,10 +38,10 @@ export default function ShareBar({ title, url }: { title: string; url: string })
     }
   }
 
-  const chip = 'inline-flex items-center gap-1.5 rounded-full border border-cream-200 bg-white px-3 py-1.5 text-xs font-bold text-ink-700 hover:border-moss-300 hover:text-moss-700'
+  const chip = 'chip text-sm'
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="この回を共有">
-      <span className="text-xs text-ink-500">共有</span>
+      <span className="text-xs text-ink-soft">共有</span>
       {canNative && (
         <button type="button" onClick={native} className={chip}>
           <Share2 size={14} /> 共有する
@@ -53,7 +53,7 @@ export default function ShareBar({ title, url }: { title: string; url: string })
         </a>
       ))}
       <button type="button" onClick={copy} className={chip} aria-live="polite">
-        {copied ? <Check size={14} className="text-moss-700" /> : <Link2 size={14} />} {copied ? 'コピーしました' : 'リンクをコピー'}
+        {copied ? <Check size={14} className="text-orange-deep" /> : <Link2 size={14} />} {copied ? 'コピーしました' : 'リンクをコピー'}
       </button>
     </div>
   )

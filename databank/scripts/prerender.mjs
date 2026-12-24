@@ -240,6 +240,8 @@ function render(template, { url, title, description, body, jsonLd, type = 'websi
     `<link rel="canonical" href="${esc(abs)}" />`,
     // 中身の薄いページ（題名だけの回）は検索に出さず、リンクはたどってもらう（2026-10-10）
     noindex ? '<meta name="robots" content="noindex,follow" />' : '',
+    // トップの主役の絵（ホルスタイン）は、画面の組み立てを待たずに読み始める（src/pages/Home.tsx の img と同じ3つの大きさ）
+    url === '/' ? `<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesrcset="${[520, 800, 1200].map((w) => `${new URL(SITE).pathname}art/cow-${w}.webp ${w}w`).join(', ')}" imagesizes="(min-width: 768px) 490px, (min-width: 480px) 310px, 65vw" />` : '',
     `<meta property="og:type" content="${type}" />`,
     // 共有カード（LINE・X・Discord）の題名と説明は、検索向けの <title>・description と分けてよい
     `<meta property="og:title" content="${esc(ogTitle ?? title)}" />`,

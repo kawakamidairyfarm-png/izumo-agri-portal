@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { PageTitle } from '../components/PageHead'
 import { Search } from 'lucide-react'
 import { EPISODES, formatDate, stats } from '../lib/data'
 
@@ -20,13 +21,13 @@ export default function Archive() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="font-serif text-3xl font-bold text-ink-900">全配信の一覧</h1>
-      <p className="mt-2 text-ink-700 leading-relaxed">
+      <PageTitle shape="twin" tone="text-coral">全配信の一覧</PageTitle>
+      <p className="mt-2 text-ink leading-relaxed">
         {formatDate(stats.earliest)} から {formatDate(stats.latest)} までの {EPISODES.length} 回を、新しい順に並べています。
       </p>
       <Link
         to="/browse"
-        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white border border-cream-200 px-4 py-2.5 text-sm font-bold text-ink-900 shadow-card hover:border-moss-300"
+        className="mt-4 btn-secondary"
       >
         <Search size={16} /> 言葉で探す
       </Link>
@@ -36,7 +37,7 @@ export default function Archive() {
           <a
             key={y}
             href={`#y${y}`}
-            className="rounded-full border border-cream-200 bg-white px-3 py-1 text-sm font-medium text-ink-700 hover:border-moss-300 hover:text-moss-700"
+            className="chip"
           >
             {y}年
           </a>
@@ -45,15 +46,15 @@ export default function Archive() {
 
       {years.map((y) => (
         <section key={y} className="mt-8">
-          <h2 id={`y${y}`} className="scroll-mt-20 font-serif text-xl font-bold text-ink-900">
-            {y}年 <span className="text-sm font-sans font-medium text-ink-500">{byYear.get(y)!.length} 回</span>
+          <h2 id={`y${y}`} className="scroll-mt-20 h-article">
+            {y}年 <span className="text-sm font-sans font-medium text-ink-soft">{byYear.get(y)!.length} 回</span>
           </h2>
-          <ul className="mt-3 divide-y divide-cream-200 rounded-2xl bg-white border border-cream-200 shadow-card">
+          <ul className="mt-3 rows">
             {byYear.get(y)!.map((e) => (
               <li key={e.id}>
-                <Link to={`/e/${e.id}`} className="flex gap-3 px-4 py-3 text-sm hover:bg-cream-50">
-                  <span className="shrink-0 tabular-nums text-ink-500">{e.date.slice(5).replace('-', '/')}</span>
-                  <span className="min-w-0 text-ink-900">{e.title}</span>
+                <Link to={`/e/${e.id}`} className="flex gap-3 py-3 text-sm hover:bg-butter-pale">
+                  <span className="shrink-0 tabular-nums text-ink-soft">{e.date.slice(5).replace('-', '/')}</span>
+                  <span className="min-w-0 text-ink">{e.title}</span>
                 </Link>
               </li>
             ))}

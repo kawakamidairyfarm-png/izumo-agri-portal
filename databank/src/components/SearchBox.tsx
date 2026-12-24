@@ -12,6 +12,7 @@ export default function SearchBox({
   onSearch,
 }: {
   initial?: string
+  /** 検索窓の下に、例の言葉を並べる */
   large?: boolean
   /** 読む人に合わせて例を変える（志す人には就農の質問、飲む人には牛乳の質問） */
   placeholder?: string
@@ -29,33 +30,31 @@ export default function SearchBox({
   return (
     <div>
       <form
+        role="search"
         onSubmit={(e) => {
           e.preventDefault()
           submit(q)
         }}
-        className={`flex items-center gap-2 rounded-2xl bg-white border border-cream-200 shadow-card focus-within:border-moss-500 ${
-          large ? 'p-2 pl-4' : 'p-1.5 pl-3'
-        }`}
+        className="flex h-[52px] items-center gap-2 rounded-full border-2 border-ink bg-milk pl-3.5 pr-[3px] focus-within:ring-2 focus-within:ring-ink md:pl-4"
       >
-        <Search className="text-ink-500 shrink-0" size={large ? 22 : 18} />
+        <Search className="shrink-0 text-ink" size={24} aria-hidden="true" />
+        {/* 16px より小さいと、iPhone が押した瞬間に画面を拡大する */}
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={placeholder}
-          className={`search-input flex-1 min-w-0 bg-white text-ink-900 placeholder:text-ink-500 caret-moss-700 outline-none ${large ? 'text-lg py-2' : 'text-sm py-1.5'}`}
+          className="search-input h-11 min-w-0 flex-1 bg-milk text-base text-ink caret-orange focus-visible:shadow-none focus-visible:outline-none"
           autoComplete="off"
+          enterKeyHint="search"
           aria-label="検索"
         />
-        <button
-          type="submit"
-          className={`shrink-0 rounded-xl bg-moss-700 text-white font-bold hover:bg-moss-900 ${large ? 'min-h-11 px-5 text-base' : 'min-h-10 px-4 text-sm'}`}
-        >
-          探す
+        <button type="submit" className="h-11 shrink-0 rounded-full bg-sky px-5 text-base font-bold text-ink transition-colors hover:bg-sky-deep">
+          検索
         </button>
       </form>
       {large && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-ink-500">例：</span>
+          <span className="text-sm text-ink-soft">例：</span>
           {suggestions.map((s) => (
             <button
               key={s}
@@ -64,7 +63,7 @@ export default function SearchBox({
                 setQ(s)
                 submit(s)
               }}
-              className="min-h-11 rounded-full border border-moss-300 bg-white px-4 text-base text-moss-700 hover:border-moss-700"
+              className="chip"
             >
               {s}
             </button>

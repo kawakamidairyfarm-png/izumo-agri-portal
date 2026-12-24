@@ -13,13 +13,13 @@ import { splitParagraph } from '../lib/transcript'
 export default function QAPage() {
   const { id = '' } = useParams()
   const all = useAllQA()
-  if (!all) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-ink-500">読み込んでいます…</div>
+  if (!all) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-ink-soft">読み込んでいます…</div>
   const item = all.find((x) => x.id === id)
   if (!item) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <p className="font-bold">この質問は見つかりませんでした。</p>
-        <Link to="/questions" className="mt-3 inline-flex items-center gap-1 text-moss-700 font-bold">
+        <Link to="/questions" className="mt-3 inline-flex items-center gap-1 text-orange-deep font-bold">
           <ArrowLeft size={16} /> 届いた質問をすべて見る
         </Link>
       </div>
@@ -55,17 +55,17 @@ export default function QAPage() {
   /* 質問で検索して来た人への受け皿（2026-10-14）。答えを読み終えたところに、同じ「なぜ？」の答えを10問まとめた冊子を置く。
      5ページ目の小窓（メンバーシップ）は12回出て押されたのは0回だったのでやめ、こちらに替えた */
   const offer = (
-    <section className="mt-8 rounded-2xl border border-moss-100 bg-moss-50 p-6">
-      <p className="text-sm font-bold text-moss-700">{qSeen >= 3 ? `質問を${qSeen}問読んだ方へ` : 'ほかの「なぜ？」もまとめて読む'}</p>
-      <h2 className="mt-1 font-serif text-xl font-bold text-ink-900 [text-wrap:balance]">『牛乳の「なぜ？」10の答え』を無料で受け取る</h2>
-      <p className="mt-2 text-sm leading-relaxed text-ink-700">
+    <section className="mt-8 bg-sky-pale panel">
+      <p className="text-sm font-bold text-orange-deep">{qSeen >= 3 ? `質問を${qSeen}問読んだ方へ` : 'ほかの「なぜ？」もまとめて読む'}</p>
+      <h2 className="mt-1 h-article [text-wrap:balance]">『牛乳の「なぜ？」10の答え』を無料で受け取る</h2>
+      <p className="mt-2 text-sm leading-relaxed text-ink">
         牧場によく届く質問10問の答えを、1冊のPDFにまとめました。メルマガに登録すると、すぐに届きます（『ゼロから酪農を始める 読む順番』『和牛交配チェック 活用ガイド』も一緒に届きます）。
       </p>
       <a
         href={LINKS.newsletter}
         target="_blank"
         rel="noreferrer"
-        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-moss-700 px-5 py-3 text-sm font-bold text-white hover:bg-moss-900"
+        className="mt-4 btn-primary"
       >
         <FileText size={18} /> 登録してPDFを受け取る（無料）
       </a>
@@ -74,57 +74,57 @@ export default function QAPage() {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-8">
-      <nav className="text-sm text-ink-500 flex flex-wrap items-center gap-1">
-        <Link to="/questions" className="hover:text-ink-900">届いた質問</Link>
+      <nav aria-label="いまの場所" className="crumbs">
+        <Link to="/questions" className="hover:text-ink">届いた質問</Link>
         {topic && (
           <>
             <span>›</span>
-            <Link to={`/t/${topic.key}`} className="hover:text-ink-900">{topic.label}</Link>
+            <Link to={`/t/${topic.key}`} className="hover:text-ink">{topic.label}</Link>
           </>
         )}
       </nav>
 
-      <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-moss-700">
+      <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-orange-deep">
         <HelpCircle size={16} /> 牧場に届いた質問
       </p>
       <h1
-        className={`mt-1 font-serif font-bold leading-snug text-ink-900 [overflow-wrap:anywhere] ${
+        className={`mt-1 font-bold leading-snug text-ink [overflow-wrap:anywhere] ${
           item.q.length > 50 ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'
         }`}
       >
         {item.q}
       </h1>
 
-      <section className="mt-6 rounded-2xl bg-white border border-cream-200 p-6 shadow-card">
-        <h2 className="text-sm font-bold text-moss-700">配信で答えたこと（要約）</h2>
+      <section className="mt-6 sheet">
+        <h2 className="text-sm font-bold text-orange-deep">配信で答えたこと（要約）</h2>
         {paras.length > 0 ? (
-          <div className="mt-2 space-y-2 leading-relaxed text-ink-900">
+          <div className="mt-2 space-y-2 leading-relaxed text-ink">
             {paras.map((t, i) => (
               <p key={i}>{t}</p>
             ))}
           </div>
         ) : (
-          <p className="mt-2 leading-relaxed text-ink-700">答えは、この回の配信で話しています。</p>
+          <p className="mt-2 leading-relaxed text-ink">答えは、この回の配信で話しています。</p>
         )}
-        <small className="mt-3 block text-xs text-ink-500">
+        <small className="mt-3 block text-xs text-ink-soft">
           <time dateTime={e.date}>{formatDate(e.date)}</time>の配信の記事をもとにまとめたものです。答えは配信時点の経験と意見です。
         </small>
       </section>
 
-      <section className="mt-6 rounded-2xl bg-cream-100 p-5">
-        <p className="text-sm font-bold text-ink-900">この質問に答えた回</p>
-        <Link to={`/e/${e.id}`} className="mt-1 block font-bold text-moss-700 underline decoration-moss-300 underline-offset-4 hover:text-moss-900">
+      <section className="mt-6 bg-mist panel">
+        <p className="text-sm font-bold text-ink">この質問に答えた回</p>
+        <Link to={`/e/${e.id}`} className="mt-1 block font-bold text-orange-deep underline decoration-orange underline-offset-4 hover:text-ink">
           {e.title}
         </Link>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Link to={`/e/${e.id}`} className="inline-flex items-center gap-2 rounded-xl bg-moss-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-moss-900">
+          <Link to={`/e/${e.id}`} className="btn-primary">
             <BookOpen size={16} /> この回を読む
           </Link>
           <a
             href={e.podyUrl ?? LINKS.pody}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-white border border-cream-200 px-4 py-2.5 text-sm font-bold text-ink-900 hover:border-moss-300"
+            className="btn-secondary"
           >
             <Headphones size={16} /> 音声で聴く
           </a>
@@ -135,13 +135,13 @@ export default function QAPage() {
       {same.length > 0 && (
         // 検索で質問ページに来た人は、10/14〜10/21 の6訪問とも1ページで帰っていた。次に読む質問を、答えのすぐ下（案内より前）に置く（2026-10-21）
         <section className="mt-8">
-          <h2 className="font-serif text-xl font-bold text-ink-900">続けて読む：同じテーマの質問</h2>
-          <ul className="mt-3 divide-y divide-cream-200 rounded-2xl bg-white border border-cream-200">
+          <h2 className="h-article">続けて読む：同じテーマの質問</h2>
+          <ul className="mt-3 rows">
             {same.map((x) => (
               <li key={x.id}>
-                <Link to={`/q/${x.id}`} className="flex items-start gap-3 px-5 py-4 hover:bg-cream-50">
-                  <span className="shrink-0 font-serif font-bold text-moss-700">Q</span>
-                  <span className="min-w-0 flex-1 text-ink-900 [overflow-wrap:anywhere]">{x.q}</span>
+                <Link to={`/q/${x.id}`} className="flex items-start gap-3 px-1 py-4 hover:bg-butter-pale">
+                  <span className="shrink-0 font-bold text-orange-deep">Q</span>
+                  <span className="min-w-0 flex-1 text-ink [overflow-wrap:anywhere]">{x.q}</span>
                 </Link>
               </li>
             ))}
@@ -150,16 +150,16 @@ export default function QAPage() {
       )}
       {qSeen < 3 && offer}
 
-      <section className="mt-6 rounded-2xl bg-moss-900 p-6 text-white">
-        <p className="text-sm font-bold text-hay-100">あなたの「なぜ？」も</p>
-        <h2 className="mt-1 font-serif text-xl font-bold [text-wrap:balance]">あなたの質問が、誰かの牛乳をもっとおいしくする。</h2>
-        <p className="mt-2 text-sm leading-relaxed text-white/90">牛乳や牛のことで気になったことを、LINEで送ってください。毎朝の配信で答えています。</p>
-        <a href={LINKS.line} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-line px-5 py-3 text-sm font-bold text-white hover:bg-line-dark">
+      <section className="mt-6 bg-butter text-ink panel">
+        <p className="text-sm font-bold text-ink">あなたの「なぜ？」も</p>
+        <h2 className="mt-1 text-xl font-bold [text-wrap:balance]">あなたの質問が、誰かの牛乳をもっとおいしくする。</h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink">牛乳や牛のことで気になったことを、LINEで送ってください。毎朝の配信で答えています。</p>
+        <a href={LINKS.line} target="_blank" rel="noreferrer" className="mt-4 btn-line">
           <MessageCircle size={18} /> 質問を送る（LINE）
         </a>
       </section>
 
-      <Link to="/questions" className="mt-6 inline-flex items-center gap-1 text-sm font-bold text-moss-700 hover:underline">
+      <Link to="/questions" className="mt-6 link-more">
         届いた質問をすべて見る <ArrowRight size={16} />
       </Link>
     </article>

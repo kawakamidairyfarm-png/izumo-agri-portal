@@ -2,37 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  色の決まり（2026-12-24 L改案）。川上牧場の自動販売機の色を、ここだけで管理する。
+  数字は R G B（Tailwind の透明度指定で使うため）。右の # が元の色。
+    白い地: milk ／ 文字: ink・ink-soft ／ 主役の色と見出し: orange ／ 色の面: butter ／ 押すもの: sky ／ 飾り: coral・leaf
+  オレンジ #E65E30 は白地で 3.5:1 なので、大きな見出しと飾りだけに使う。小さな字とリンクは orange-deep（6.6:1）。
+  水色のボタンの字は白ではなく墨（6.1:1。白だと 2.2:1 で読めない）。
+*/
 :root {
   color-scheme: only light;
+  --c-milk: 255 254 250; /* #FFFEFA 背景 */
+  --c-ink: 48 48 48; /* #303030 本文 */
+  --c-orange: 230 94 48; /* #E65E30 主役 */
+  --c-butter: 255 220 99; /* #FFDC63 色の面 */
+  --c-sky: 80 186 242; /* #50BAF2 主要ボタン */
+  --c-coral: 240 100 72; /* #F06448 飾り */
+  --c-leaf: 155 198 90; /* #9BC65A 飾り */
+
+  /* 上の7色から作った、文字・地・線のための濃淡 */
+  --c-ink-soft: 92 90 84; /* #5C5A54 日付・補足 */
+  --c-orange-deep: 163 58 12; /* #A33A0C 小さな字・リンク */
+  --c-sky-deep: 58 166 226; /* #3AA6E2 ボタンに触れたとき */
+  --c-butter-pale: 255 246 214; /* #FFF6D6 */
+  --c-sky-pale: 232 246 254; /* #E8F6FE */
+  --c-leaf-pale: 241 247 230; /* #F1F7E6 */
+  --c-mist: 246 243 234; /* #F6F3EA */
+  --c-rule: 214 211 200; /* #D6D3C8 罫線 */
 }
 
 /* 検索窓: Android の「ダークモード強制」や iOS の自動反転で文字が白くなるのを防ぐ */
 input, textarea, select {
-  color: #172a19;
-  -webkit-text-fill-color: #172a19;
-  background-color: #fff;
+  color: rgb(var(--c-ink));
+  -webkit-text-fill-color: rgb(var(--c-ink));
+  background-color: rgb(var(--c-milk));
   color-scheme: only light;
 }
 input::placeholder, textarea::placeholder {
-  color: #5f665a;
-  -webkit-text-fill-color: #5f665a;
+  color: rgb(var(--c-ink-soft));
+  -webkit-text-fill-color: rgb(var(--c-ink-soft));
   opacity: 1;
 }
 input:-webkit-autofill {
-  -webkit-text-fill-color: #172a19;
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: rgb(var(--c-ink));
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--c-milk)) inset;
 }
 
 html {
   scroll-behavior: smooth;
 }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 body {
-  @apply bg-cream-50 text-ink-900 font-sans antialiased;
+  @apply bg-milk text-ink font-sans antialiased;
 }
 
 mark {
-  @apply bg-hay-100 text-ink-900 rounded px-0.5;
+  @apply bg-butter text-ink px-0.5;
 }
 
 /* 見出しと短い問いは、文の切れ目で改行する（語の途中で折れない） */
@@ -52,34 +81,69 @@ p, li, dd, blockquote {
   overflow-wrap: anywhere;
 }
 
-/* ─── 2026-11-28 スマホ優先の見やすさの決まり（主ボタン・副ボタン・本文リンク・フォーカス） ─── */
 @layer components {
-  /* 主ボタン: 深緑に白文字。操作・いちばん進んでほしい行き先に1画面1つ */
-  .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-moss-700 px-5 py-2.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-moss-900;
-  }
-  /* LINE の主ボタン（LINE の緑。白文字 4.8:1） */
+  /* 主ボタン・LINE のボタン: 水色の丸いボタンに墨の字 */
+  .btn-primary,
   .btn-line {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-line px-5 py-2.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-line-dark;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sky px-6 py-2 text-base font-bold leading-snug text-ink transition-colors hover:bg-sky-deep;
   }
-  /* 副ボタン: 白地に深緑の枠 */
+  /* 副ボタン: 白い丸いボタン。白地に置くときは墨の枠で形を見せる */
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-moss-300 bg-white px-5 py-2.5 text-base font-bold text-moss-700 transition-colors hover:border-moss-700;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-ink bg-milk px-6 py-2 text-base font-bold leading-snug text-ink transition-colors hover:bg-butter-pale;
   }
-  /* 本文リンク: 深緑＋いつも下線 */
+  /* 本文リンク: いつも下線 */
   .link {
-    @apply font-bold text-moss-700 underline decoration-moss-300 decoration-1 underline-offset-4 hover:decoration-moss-700;
+    @apply font-bold text-orange-deep underline decoration-orange/40 decoration-2 underline-offset-4 hover:decoration-orange;
   }
   /* 行き先を示すリンク（「すべて見る」など）。指で押しやすい高さを取る */
   .link-more {
-    @apply inline-flex min-h-11 items-center gap-1 font-bold text-moss-700 underline decoration-moss-300 underline-offset-4 hover:decoration-moss-700;
+    @apply inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline decoration-orange decoration-2 underline-offset-[6px] hover:text-orange-deep;
+  }
+  /* テーマや言葉の札 */
+  .chip {
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full bg-mist px-4 text-base font-bold leading-snug text-ink transition-colors hover:bg-butter;
+  }
+  .chip-on {
+    @apply bg-butter;
+  }
+  /* 罫線で区切る面。箱（枠・影・角丸）の代わりに、上の太い線で「ここから一まとまり」を示す */
+  .sheet {
+    @apply block border-t-2 border-ink pt-4 pb-2;
+  }
+  /* 罫線で区切る一覧 */
+  .rows {
+    @apply divide-y divide-rule border-y border-rule;
+  }
+  /* 色の面 */
+  .panel {
+    @apply rounded-panel p-5 md:p-7;
+  }
+  /* いまの場所（パンくず）と、一覧へ戻るリンク */
+  .crumbs {
+    @apply flex flex-wrap items-center gap-x-1.5 text-sm text-ink-soft [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:underline [&>a]:decoration-rule [&>a]:underline-offset-4;
+  }
+  .back {
+    @apply inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink;
+  }
+  /* 記事の中の見出し */
+  .h-article {
+    @apply text-xl font-bold leading-snug text-ink;
   }
 }
 
-/* キーボードで動かしたときの現在地。白と墨の二重の輪にして、明るい地でも深緑の地でも見えるように */
+/* キーボードで動かしたときの現在地。白と墨の二重の輪にして、どの色の地でも見えるように */
 :focus-visible {
-  outline: 2px solid #172a19;
+  outline: 3px solid rgb(var(--c-ink));
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px rgb(var(--c-milk));
 }
 
+/* 幅の狭い端末（320〜374px）で検索欄の案内が途中で切れないように、案内の字だけ小さくする。入力する字は16pxのまま（iPhoneが勝手に拡大するため） */
+@media (max-width: 374px) {
+  form[role='search'] input::placeholder {
+    font-size: 13px;
+  }
+  form[role='search'] input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { PageTitle } from '../components/PageHead'
 import { Search } from 'lucide-react'
 import { BY_TRANSCRIPT, formatDate, topicByKey, type Episode } from '../lib/data'
 import GroupFilter, { MoreButton } from '../components/GroupFilter'
@@ -71,14 +72,13 @@ export default function Terms() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <p className="text-sm font-bold text-moss-700">配信で出てきたことば</p>
-      <h1 className="mt-1 font-serif text-3xl font-bold text-ink-900">酪農のことば帖</h1>
-      <p className="mt-3 text-ink-700 leading-relaxed">
+            <PageTitle eyebrow="配信で出てきたことば" shape="cloud" tone="text-butter">酪農のことば帖</PageTitle>
+      <p className="mt-3 text-ink leading-relaxed">
         配信の中で出てきた言葉を、そのとき酪農家が自分の言葉で説明したまま {groups.length} 語並べています。辞書の定義ではなく、現場の言い方です。
       </p>
 
-      <label className="mt-5 flex items-center gap-2 rounded-2xl bg-white border border-cream-200 px-4 py-2.5 shadow-card focus-within:border-moss-500">
-        <Search size={18} className="shrink-0 text-ink-500" />
+      <label className="mt-5 flex h-[52px] items-center gap-2 rounded-full border-2 border-ink bg-milk px-4 focus-within:ring-2 focus-within:ring-ink">
+        <Search size={24} className="shrink-0 text-ink" aria-hidden="true" />
         <input
           value={q}
           onChange={(e) => {
@@ -86,7 +86,7 @@ export default function Terms() {
             setLimit(PAGE)
           }}
           placeholder="例：乳糖不耐症、牛群検定、初乳"
-          className="search-input min-w-0 flex-1 bg-white text-ink-900 placeholder:text-ink-500 outline-none"
+          className="search-input h-11 min-w-0 flex-1 bg-milk text-base text-ink caret-orange focus-visible:shadow-none focus-visible:outline-none"
           aria-label="ことばを絞り込む"
         />
       </label>
@@ -100,23 +100,23 @@ export default function Terms() {
         total={groups.length}
         label="テーマで絞る"
       />
-      {(needle || group) && <p className="mt-3 text-sm text-ink-700">{matched.length} 語</p>}
+      {(needle || group) && <p className="mt-3 text-sm text-ink">{matched.length} 語</p>}
 
-      <dl className="mt-6 divide-y divide-cream-200 rounded-2xl bg-white border border-cream-200 shadow-card">
+      <dl className="mt-6 rows">
         {shown.map((g) => (
-          <div key={g.term} className="px-5 py-4">
-            <dt className="font-bold text-ink-900">{g.term}</dt>
-            <dd className="mt-1 space-y-1.5 text-sm leading-relaxed text-ink-700">
+          <div key={g.term} className="py-4">
+            <dt className="font-bold text-ink">{g.term}</dt>
+            <dd className="mt-1 space-y-1.5 text-sm leading-relaxed text-ink">
               {(narrow ? splitParagraph(g.list[0].text, 60, 20) : [g.list[0].text]).map((t, j) => (
                 <p key={j}>{t}</p>
               ))}
             </dd>
-            <dd className="mt-2 text-xs text-ink-500">
+            <dd className="mt-2 text-xs text-ink-soft">
               出てきた回：
               {g.list.slice(0, 3).map((r, i) => (
                 <span key={r.episode.id + i}>
                   {i > 0 && '／'}
-                  <Link to={`/e/${r.episode.id}`} className="underline decoration-moss-300 hover:text-moss-700">
+                  <Link to={`/e/${r.episode.id}`} className="inline-block py-1.5 underline decoration-orange hover:text-orange-deep">
                     {formatDate(r.episode.date)}
                   </Link>
                 </span>
@@ -127,7 +127,7 @@ export default function Terms() {
         ))}
       </dl>
       <MoreButton rest={matched.length - shown.length} onClick={() => setLimit((n) => n + PAGE)} />
-      {rows === null && <p className="mt-4 text-sm text-ink-500">読み込んでいます…</p>}
+      {rows === null && <p className="mt-4 text-sm text-ink-soft">読み込んでいます…</p>}
     </div>
   )
 }

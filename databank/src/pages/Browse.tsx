@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { PageTitle } from '../components/PageHead'
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react'
 import SearchBox from '../components/SearchBox'
 import EpisodeCard from '../components/EpisodeCard'
@@ -69,16 +70,16 @@ export default function Browse() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="font-serif text-3xl font-bold text-ink-900">全配信を探す</h1>
-      <p className="mt-1 text-sm text-ink-700">
+      <PageTitle shape="puddle" tone="text-leaf">全配信を探す</PageTitle>
+      <p className="mt-1 text-sm text-ink">
         タイトル、要約、全文（noteの記事・文字起こし）を横断して検索します。文字起こしの誤変換（楽能→酪農 など）は自動で吸収します。
       </p>
       <div className="mt-5">
         <SearchBox initial={q} onSearch={(v) => set('q', v || null)} />
       </div>
-      <p className="mt-2 text-sm text-ink-500">
+      <p className="mt-2 text-sm text-ink-soft">
         日付から探すなら{' '}
-        <Link to="/archive" className="font-bold text-moss-700 underline decoration-moss-300 hover:text-moss-900">
+        <Link to="/archive" className="font-bold text-orange-deep underline decoration-orange hover:text-ink">
           全配信の一覧
         </Link>
         へ。
@@ -90,25 +91,25 @@ export default function Browse() {
           <button
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
-            className="lg:hidden w-full flex items-center justify-between rounded-2xl bg-white border border-cream-200 px-4 py-3 shadow-card"
+            className="lg:hidden w-full flex items-center justify-between sheet"
             aria-expanded={filtersOpen}
           >
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-900">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink">
               <SlidersHorizontal size={16} /> 絞り込み
               {activeFilters > 0 && (
-                <span className="ml-1 rounded-full bg-moss-700 text-white text-xs px-2 py-0.5">{activeFilters}</span>
+                <span className="ml-1 rounded-full bg-sky text-ink text-xs px-2 py-0.5">{activeFilters}</span>
               )}
             </span>
             {filtersOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </button>
           <div className={`${filtersOpen ? 'block' : 'hidden'} lg:block space-y-5 mt-4 lg:mt-0`}>
           <div className="hidden lg:flex items-center justify-between">
-            <p className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-900">
+            <p className="inline-flex items-center gap-1.5 text-sm font-bold text-ink">
               <SlidersHorizontal size={16} /> 絞り込み
             </p>
             {activeFilters > 0 && (
               <button
-                className="inline-flex items-center gap-1 text-xs text-ink-500 hover:text-ink-900"
+                className="inline-flex items-center gap-1 text-xs text-ink-soft hover:text-ink"
                 onClick={() => setParams(q ? { q } : {}, { replace: true })}
               >
                 <X size={14} /> 解除
@@ -117,7 +118,7 @@ export default function Browse() {
           </div>
           {activeFilters > 0 && (
             <button
-              className="lg:hidden inline-flex items-center gap-1 text-xs text-ink-500 hover:text-ink-900"
+              className="lg:hidden inline-flex items-center gap-1 text-xs text-ink-soft hover:text-ink"
               onClick={() => setParams(q ? { q } : {}, { replace: true })}
             >
               <X size={14} /> 絞り込みを解除
@@ -153,7 +154,7 @@ export default function Browse() {
             <div className="space-y-2">
               {GROUPS.map((g) => (
                 <div key={g.key}>
-                  <p className="text-xs font-bold text-ink-500 mb-1">{g.label}</p>
+                  <p className="text-xs font-bold text-ink-soft mb-1">{g.label}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {g.subs.map((t) => (
                       <Chip key={t.key} active={topic === t.key} onClick={() => set('topic', topic === t.key ? null : t.key)}>
@@ -185,19 +186,19 @@ export default function Browse() {
         </aside>
 
         <div>
-          <p className="text-sm text-ink-500 mb-3">
+          <p className="text-sm text-ink-soft mb-3">
             {results.length} 件{q && <>（「{q}」）</>}
             {results.length > shown && <span className="ml-1">のうち {Math.min(shown, results.length)} 件を表示</span>}
             {q && !bodiesReady && <span className="ml-2">本文を読み込み中…</span>}
           </p>
           {results.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-cream-200 p-8 text-center text-ink-700">
+            <div className="text-ink sheet">
               <p className="font-bold">見つかりませんでした。</p>
               <p className="mt-1 text-sm">言い方を変えるか、絞り込みを解除してみてください。要約のない回は、タイトルのみで検索されます。</p>
             </div>
           ) : (
             <>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
                 {results.slice(0, shown).map(({ episode, snippet }) => (
                   <EpisodeCard key={episode.id} episode={episode} query={q} snippet={snippet} />
                 ))}
@@ -207,7 +208,7 @@ export default function Browse() {
                   <button
                     type="button"
                     onClick={() => setShown((n) => n + PAGE)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white border border-cream-200 px-6 py-3 text-sm font-bold text-ink-900 shadow-card hover:border-moss-300"
+                    className="btn-secondary"
                   >
                     <ChevronDown size={18} /> もっと見る（残り {results.length - shown} 件）
                   </button>
@@ -224,7 +225,7 @@ export default function Browse() {
 function Filter({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-bold text-ink-500 mb-2">{label}</p>
+      <p className="text-xs font-bold text-ink-soft mb-2">{label}</p>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   )
@@ -235,9 +236,8 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
-        active ? 'bg-moss-700 border-moss-700 text-white' : 'bg-white border-cream-200 text-ink-700 hover:border-moss-300'
-      }`}
+      aria-pressed={active}
+      className={`inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-bold leading-snug text-ink transition-colors lg:min-h-8 lg:px-3 ${active ? 'bg-sky' : 'bg-mist hover:bg-butter'}`}
     >
       {children}
     </button>

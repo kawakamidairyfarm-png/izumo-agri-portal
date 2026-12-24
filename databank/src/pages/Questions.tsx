@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PageTitle } from '../components/PageHead'
 import { HelpCircle, MessageCircle, Search } from 'lucide-react'
 import { formatDate, leadOf, topicByKey, type Episode } from '../lib/data'
 import { useAllQA } from '../lib/qa'
@@ -46,15 +47,14 @@ export default function Questions() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <p className="text-sm font-bold text-moss-700">牧場に届いた質問</p>
-      <h1 className="mt-1 font-serif text-3xl font-bold text-ink-900 [text-wrap:balance]">届いた質問と、答えた回</h1>
-      <p className="mt-3 text-ink-700 leading-relaxed">
+            <PageTitle eyebrow="牧場に届いた質問" shape="leap" tone="text-sky">届いた質問と、答えた回</PageTitle>
+      <p className="mt-3 text-ink leading-relaxed">
         配信に届いた質問と、そのとき酪農家が答えたことを、{all.length} 件並べています。答えは配信時点の経験と意見です。
       </p>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="flex flex-1 items-center gap-2 rounded-2xl bg-white border border-cream-200 px-4 py-2.5 shadow-card focus-within:border-moss-500">
-          <Search size={18} className="shrink-0 text-ink-500" />
+        <label className="flex h-[52px] items-center gap-2 rounded-full border-2 border-ink bg-milk px-4 focus-within:ring-2 focus-within:ring-ink sm:flex-1">
+          <Search size={24} className="shrink-0 text-ink" aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => {
@@ -62,7 +62,7 @@ export default function Questions() {
               setLimit(PAGE)
             }}
             placeholder="例：バター、子牛、給食"
-            className="search-input min-w-0 flex-1 bg-white text-ink-900 placeholder:text-ink-500 outline-none"
+            className="search-input h-11 min-w-0 flex-1 bg-milk text-base text-ink caret-orange focus-visible:shadow-none focus-visible:outline-none"
             aria-label="質問を絞り込む"
           />
         </label>
@@ -70,34 +70,34 @@ export default function Questions() {
           href={LINKS.line}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-moss-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-moss-900"
+          className="btn-primary"
         >
           <MessageCircle size={18} /> 自分の質問を送る（LINE）
         </a>
       </div>
-      <p className="mt-2 text-sm text-ink-500">送ってもらった質問は、朝の配信で答えることがあります。答えた回は、ここに加わります。</p>
+      <p className="mt-2 text-sm text-ink-soft">送ってもらった質問は、朝の配信で答えることがあります。答えた回は、ここに加わります。</p>
 
       {/* テーマで絞る（2026-09-25: 173問が一度に並び、スマホで長さ5万pxあった） */}
       <GroupFilter value={group} onChange={pick} counts={counts} total={all.length} label="テーマで絞る" />
 
-      {(needle || group) && <p className="mt-4 text-sm text-ink-700">{matched.length} 件</p>}
+      {(needle || group) && <p className="mt-4 text-sm text-ink">{matched.length} 件</p>}
 
       <ul className="mt-4 space-y-3">
         {shown.map((x) => (
           <li key={x.id}>
-            <Link to={`/q/${x.id}`} className="block rounded-2xl bg-white border border-cream-200 p-5 shadow-card hover:border-moss-300 transition-colors">
-              <p className="flex items-start gap-2 font-bold text-ink-900">
-                <HelpCircle size={18} className="shrink-0 mt-0.5 text-moss-700" />
+            <Link to={`/q/${x.id}`} className="sheet">
+              <p className="flex items-start gap-2 font-bold text-ink">
+                <HelpCircle size={18} className="shrink-0 mt-0.5 text-orange-deep" />
                 <span className="min-w-0 [overflow-wrap:anywhere]">{x.q}</span>
               </p>
               {x.a && (
-                <div className="mt-2 space-y-1.5 text-sm text-ink-700 leading-relaxed">
+                <div className="mt-2 space-y-1.5 text-sm text-ink leading-relaxed">
                   {(narrow ? splitParagraph(leadOf(x.a, 120), 60, 20) : [leadOf(x.a, 120)]).map((t, j) => (
                     <p key={j}>{t}</p>
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-xs text-ink-500">
+              <p className="mt-2 text-xs text-ink-soft">
                 {formatDate(x.episode.date)}{'\u3000'}{x.episode.title}
               </p>
             </Link>
@@ -105,7 +105,7 @@ export default function Questions() {
         ))}
       </ul>
       <MoreButton rest={matched.length - shown.length} onClick={() => setLimit((n) => n + PAGE)} />
-      {loaded === null && <p className="mt-4 text-sm text-ink-500">配信に届いた質問を読み込んでいます…</p>}
+      {loaded === null && <p className="mt-4 text-sm text-ink-soft">配信に届いた質問を読み込んでいます…</p>}
     </div>
   )
 }
