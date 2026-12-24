@@ -55,7 +55,7 @@ export default function Questions() {
       </p>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="flex h-[52px] items-center gap-2 rounded-full border-2 border-ink bg-milk px-4 focus-within:ring-2 focus-within:ring-ink sm:flex-1">
+        <label className="flex h-[52px] min-w-0 items-center gap-2 rounded-full border-2 border-ink bg-milk px-4 focus-within:ring-2 focus-within:ring-ink sm:flex-[1_1_16rem]">
           <Search size={24} className="shrink-0 text-ink" aria-hidden="true" />
           <input
             value={q}
@@ -108,7 +108,7 @@ export default function Questions() {
       </ul>
       <MoreButton rest={matched.length - shown.length} onClick={() => setLimit((n) => n + PAGE)} />
       {failed && <LoadFailed what="届いた質問" />}
-      {loaded === null && !failed && <p className="mt-4 text-sm text-ink-soft">配信に届いた質問を読み込んでいます…</p>}
+      {loaded === null && !failed && <p className="mt-4 min-h-screen text-sm text-ink-soft">配信に届いた質問を読み込んでいます…</p>}
     </div>
   )
 }

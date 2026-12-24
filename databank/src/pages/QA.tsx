@@ -20,7 +20,8 @@ export default function QAPage() {
         <LoadFailed what="この質問" />
       </div>
     )
-  if (!all) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-ink-soft">読み込んでいます…</div>
+  // 1画面ぶんの場所を先に取る。取らないと、答えが届いたときに下のフッターが大きく押し下げられる（2026-12-24）
+  if (!all) return <div className="mx-auto min-h-[150vh] max-w-3xl px-4 py-16 text-sm text-ink-soft">読み込んでいます…</div>
   const item = all.find((x) => x.id === id)
   if (!item) {
     return (
