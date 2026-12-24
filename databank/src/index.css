@@ -156,3 +156,17 @@ p, li, dd, blockquote {
     text-overflow: ellipsis;
   }
 }
+
+/* トップの3問: 言葉（「するのですか？」など最大7文字）の途中で折らない。
+   文字を大きくして欄に7文字入らなくなったときだけ折ってよいことにする（320px・文字200%で横に14pxはみ出していた・2026-12-24） */
+.keep-words {
+  container-type: inline-size;
+}
+.keep-words > span {
+  white-space: nowrap;
+}
+@container (max-width: 7em) {
+  .keep-words > span {
+    white-space: normal;
+  }
+}

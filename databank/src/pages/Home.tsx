@@ -196,9 +196,9 @@ export default function Home() {
                   <Splash shape={Q_MARKS[i].shape} className={`absolute inset-0 h-9 w-9 ${Q_MARKS[i].tone}`} />
                   <span className="relative text-lg font-bold leading-none">Q</span>
                 </span>
-                <span className="min-w-0 flex-1 text-base font-bold !leading-snug decoration-orange decoration-2 underline-offset-4 [text-wrap:balance] [word-break:auto-phrase] group-hover:underline md:text-lg">
+                <span className="keep-words min-w-0 flex-1 text-base font-bold !leading-snug decoration-orange decoration-2 underline-offset-4 [text-wrap:balance] [word-break:auto-phrase] group-hover:underline md:text-lg">
                   {/* 「な／ぜ」「値／上がり」と言葉の途中で折れないようにする */}
-                  {x.q.split(/(なぜ|値上がり|するのですか？|のですか？)/).map((s, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{s}</span> : s))}
+                  {x.q.split(/(なぜ|値上がり|するのですか？|のですか？)/).map((s, i) => (i % 2 ? <span key={i}>{s}</span> : s))}
                 </span>
                 <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
               </Link>
