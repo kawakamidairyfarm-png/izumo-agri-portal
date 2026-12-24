@@ -14,11 +14,15 @@ export function getCached(key: string): string | null {
 /** 1本だけ読む（記事ページ用） */
 export async function loadTranscript(key: string): Promise<string | null> {
   if (cache[key]) return cache[key]
-  if (allLoaded) return (await allLoaded)[key] ?? null
+  // 全部を読んでいる途中ならそれを待つ。そちらが失敗したら、この1本だけを読みに行く
+  if (allLoaded) {
+    const all = await allLoaded.catch(() => null)
+    if (all) return all[key] ?? null
+  }
   const url = TRANSCRIPT_URLS[key]
   if (!url) return null
   const res = await fetch(url)
-  if (!res.ok) return null
+  if (!res.ok) throw new Error(`transcript ${res.status}`)
   const text = await res.text()
   cache[key] = text
   return text
@@ -30,11 +34,21 @@ export function loadAllTranscripts(): Promise<Record<string, string>> {
     allLoaded = (
       import.meta.env.VITE_INLINE_TRANSCRIPTS === '1'
         ? import('./transcriptsAll').then((m) => m.default)
-        : fetch(`${import.meta.env.BASE_URL}transcripts-all.json`).then((r) => r.json() as Promise<Record<string, string>>)
-    ).then((all) => {
-      Object.assign(cache, all)
-      return all
-    })
+        : fetch(`${import.meta.env.BASE_URL}transcripts-all.json`).then((r) => {
+            if (!r.ok) throw new Error(`transcripts ${r.status}`)
+            return r.json() as Promise<Record<string, string>>
+          })
+    ).then(
+      (all) => {
+        Object.assign(cache, all)
+        return all
+      },
+      (e) => {
+        // 失敗を覚えたままにすると、もう一度読みに行けない（2026-12-24）
+        allLoaded = null
+        throw e
+      },
+    )
   }
   return allLoaded
 }

@@ -21,6 +21,12 @@ export default function SearchBox({
   onSearch?: (q: string) => void
 }) {
   const [q, setQ] = useState(initial)
+  // 「戻る」やメニューで検索の言葉が変わったら、欄の中も合わせる
+  const [last, setLast] = useState(initial)
+  if (last !== initial) {
+    setLast(initial)
+    setQ(initial)
+  }
   const nav = useNavigate()
   const submit = (value: string) => {
     const v = value.trim()

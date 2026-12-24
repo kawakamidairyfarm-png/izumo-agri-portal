@@ -77,7 +77,8 @@ function countOccurrences(hay: string, needle: string): number {
   return n
 }
 
-export function search(query: string, limit = 60): Hit[] {
+/** 当てはまる回をすべて返す。絞り込みは accept で先に掛ける（400件で切ってから絞ると、結果が欠けていた・2026-12-24） */
+export function search(query: string, accept: (e: Episode) => boolean = () => true): Hit[] {
   const terms = normalize(query)
     .split(/[\s\u3000,、]+/)
     .map((t) => t.trim())
@@ -86,6 +87,7 @@ export function search(query: string, limit = 60): Hit[] {
 
   const hits: Hit[] = []
   for (const d of getDocs()) {
+    if (!accept(d.episode)) continue
     let score = 0
     let allMatched = true
     let firstBodyIdx = -1
@@ -111,7 +113,7 @@ export function search(query: string, limit = 60): Hit[] {
     hits.push({ episode: d.episode, score, snippet: makeSnippet(d.episode, firstBodyIdx, firstTerm) })
   }
   hits.sort((a, b) => b.score - a.score || (a.episode.date < b.episode.date ? 1 : -1))
-  return hits.slice(0, limit)
+  return hits
 }
 
 function makeSnippet(e: Episode, idx: number, term: string): string | null {

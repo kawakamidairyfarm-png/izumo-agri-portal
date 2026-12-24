@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigationType, useSearchParams } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react'
 import SearchBox from '../components/SearchBox'
 import EpisodeCard from '../components/EpisodeCard'
 import { AUDIENCE_META, CATEGORY_META, EPISODES, SERIES, type Audience, type Category, type Episode, GROUPS } from '../lib/data'
+import { recall, useEntry, useKept } from '../lib/kept'
 import { ensureSearchReady, search, searchHasBodies } from '../lib/search'
 
 const CATS = Object.keys(CATEGORY_META) as Category[]
@@ -21,18 +22,29 @@ export default function Browse() {
   const hasArticle = has === 'article'
   const hasText = has === 'text'
   const year = params.get('year')
-  const [bodiesReady, setBodiesReady] = useState(searchHasBodies())
+  // 全文の読み込みの具合。loading の間と error のときは、題名と要約だけで探した途中の結果
+  const [bodies, setBodies] = useState<'loading' | 'ready' | 'error'>(searchHasBodies() ? 'ready' : 'loading')
+  const [attempt, setAttempt] = useState(0)
   // 820件を一度に描くとスマホで重く、スクロールも終わらない。まず24件、あとは「もっと見る」で足す
   const PAGE = 24
-  const [shown, setShown] = useState(PAGE)
+  const [shown, setShown] = useKept('shown', PAGE)
+  const key = useEntry()
+  const back = useNavigationType() === 'POP'
   useEffect(() => {
     if (!q) return
     let alive = true
-    ensureSearchReady().then(() => alive && setBodiesReady(true))
+    ensureSearchReady().then(
+      () => alive && setBodies('ready'),
+      () => alive && setBodies('error'),
+    )
     return () => {
       alive = false
     }
-  }, [q])
+  }, [q, attempt])
+  const retry = () => {
+    setBodies('loading')
+    setAttempt((n) => n + 1)
+  }
 
   const set = (key: string, value: string | null) => {
     const next = new URLSearchParams(params)
@@ -41,11 +53,19 @@ export default function Browse() {
     setParams(next, { replace: true })
   }
 
+  /** 検索は履歴に1件として残す（「戻る」で前の言葉に帰れるように）。絞り込みは今までどおり履歴を増やさない */
+  const searchFor = (v: string) => {
+    if (v === q) return
+    const next = new URLSearchParams(params)
+    if (v) next.set('q', v)
+    else next.delete('q')
+    setParams(next)
+  }
+
   const results = useMemo(() => {
-    let base: { episode: Episode; snippet: string | null }[]
-    if (q) base = search(q, 400).map((h) => ({ episode: h.episode, snippet: h.snippet }))
-    else base = EPISODES.map((e) => ({ episode: e, snippet: null }))
-    return base.filter(({ episode: e }) => {
+    // bodies が変わると索引が作り直されるので、数え直す
+    void bodies
+    const accept = (e: Episode) => {
       if (audience && !e.audience.includes(audience)) return false
       if (category && e.category !== category) return false
       if (topic && !e.topics.includes(topic)) return false
@@ -54,18 +74,25 @@ export default function Browse() {
       if (hasText && !e.hasTranscript) return false
       if (year && !e.date.startsWith(year)) return false
       return true
-    })
-  }, [q, audience, category, topic, series, hasArticle, hasText, year, bodiesReady])
+    }
+    if (q) return search(q, accept).map((h) => ({ episode: h.episode, snippet: h.snippet }))
+    return EPISODES.filter(accept).map((e) => ({ episode: e, snippet: null as string | null }))
+  }, [q, audience, category, topic, series, hasArticle, hasText, year, bodies])
 
   // 絞り込みや検索が変わったら、表示件数を最初に戻す
   const resetKey = `${q}|${audience}|${category}|${topic}|${series}|${has}|${year}`
   const [lastKey, setLastKey] = useState(resetKey)
   if (lastKey !== resetKey) {
     setLastKey(resetKey)
-    setShown(PAGE)
+    // 「戻る」で前の検索に帰ったときは、開いてあった件数も戻す
+    setShown((back && recall<number>(key, 'shown')) || PAGE)
+    // 失敗のあとに言葉を変えて探したら、全文ももう一度読みに行く
+    if (bodies === 'error') retry()
   }
 
   const years = useMemo(() => Array.from(new Set(EPISODES.map((e) => e.date.slice(0, 4)))).sort().reverse(), [])
+  const searching = q !== '' && bodies === 'loading'
+  const failed = q !== '' && bodies === 'error'
   const activeFilters = [audience, category, topic, series, has, year].filter(Boolean).length
 
   return (
@@ -75,7 +102,7 @@ export default function Browse() {
         タイトル、要約、全文（noteの記事・文字起こし）を横断して検索します。文字起こしの誤変換（楽能→酪農 など）は自動で吸収します。
       </p>
       <div className="mt-5">
-        <SearchBox initial={q} onSearch={(v) => set('q', v || null)} />
+        <SearchBox initial={q} onSearch={searchFor} />
       </div>
       <p className="mt-2 text-sm text-ink-soft">
         日付から探すなら{' '}
@@ -186,17 +213,36 @@ export default function Browse() {
         </aside>
 
         <div>
-          <p className="text-sm text-ink-soft mb-3">
-            {results.length} 件{q && <>（「{q}」）</>}
-            {results.length > shown && <span className="ml-1">のうち {Math.min(shown, results.length)} 件を表示</span>}
-            {q && !bodiesReady && <span className="ml-2">本文を読み込み中…</span>}
+          {/* 数が確かかどうかを、読み上げでも分かるように知らせる */}
+          <p role="status" className="text-sm text-ink-soft mb-3">
+            {searching ? (
+              <>
+                「{q}」を全文から探しています…
+                {results.length > 0 && <span className="block">題名と要約で見つかった {results.length} 件を先に出しています。数はこのあと変わります。</span>}
+              </>
+            ) : (
+              <>
+                {results.length} 件{q && <>（「{q}」）</>}
+                {results.length > shown && <span className="ml-1">のうち {Math.min(shown, results.length)} 件を表示</span>}
+                {failed && <span className="block">題名と要約だけで探した数です。</span>}
+              </>
+            )}
           </p>
-          {results.length === 0 ? (
+          {failed && (
+            <div role="alert" className="mb-6 text-ink sheet">
+              <p className="font-bold">配信の全文を読み込めませんでした。</p>
+              <p className="mt-1 text-sm">電波の具合を確かめて、もう一度お試しください。全文の中の言葉は、まだ探せていません。</p>
+              <button type="button" onClick={retry} className="mt-3 btn-secondary">
+                もう一度読み込む
+              </button>
+            </div>
+          )}
+          {results.length === 0 ? (searching || failed ? null : (
             <div className="text-ink sheet">
               <p className="font-bold">見つかりませんでした。</p>
               <p className="mt-1 text-sm">言い方を変えるか、絞り込みを解除してみてください。要約のない回は、タイトルのみで検索されます。</p>
             </div>
-          ) : (
+          )) : (
             <>
               <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
                 {results.slice(0, shown).map(({ episode, snippet }) => (

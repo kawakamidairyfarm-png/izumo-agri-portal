@@ -1,6 +1,37 @@
 import { HelpCircle, Quote, Sparkles } from 'lucide-react'
+import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { parseTranscript, splitParagraph } from '../lib/transcript'
 import { useNarrow } from '../lib/useNarrow'
+
+/**
+ * 全文の目次。すでにある見出し（## ）を並べるだけで、本文には手を加えない（2026-12-24）。
+ * 見出しが3つに満たない回には出さない。
+ */
+export function TranscriptToc({ text }: { text: string }) {
+  const heads = parseTranscript(text).flatMap((b, i) => (b.kind === 'heading' ? [{ i, text: b.text }] : []))
+  // #sec-3 のような住所で直接来た人を、全文が開いたところでその見出しへ送る
+  useEffect(() => {
+    if (location.hash.startsWith('#sec-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [])
+  if (heads.length < 3) return null
+  return (
+    <details className="mb-6 bg-mist panel">
+      <summary className="-my-2 min-h-11 cursor-pointer py-2.5 font-bold text-ink">目次（{heads.length}）</summary>
+      <nav aria-label="全文の目次" className="mt-2">
+        <ol>
+          {heads.map((h) => (
+            <li key={h.i}>
+              <Link to={`#sec-${h.i}`} className="flex min-h-11 items-center py-1.5 leading-snug text-ink underline decoration-orange underline-offset-4 hover:text-orange-deep">
+                {h.text}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  )
+}
 
 /**
  * 配信の全文を、章立て・発言・質問・用語メモの形のまま出す。

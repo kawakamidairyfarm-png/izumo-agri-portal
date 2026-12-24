@@ -1,8 +1,9 @@
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
-import { ArrowRight, ExternalLink, Menu, MessageCircle, X } from 'lucide-react'
+import { ArrowRight, ExternalLink, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatDate, stats } from '../lib/data'
 import { LINKS } from '../lib/links'
+import AskButton from './AskButton'
 import { Hill, Splash } from './Milk'
 
 // 来る人の多くは牛乳を飲む人なので、飲む人の入口を先に置く。
@@ -27,27 +28,15 @@ const NAV_WORK = [
   { to: '/for-schools', label: '学校の先生・栄養士の方へ' },
 ]
 
-/** 文章を読むページ（回・質問・開発の背景）。固定の「質問する」が本文に重なるので出さない。質問の入口は本文の中に置いてある（2026-12-24） */
-const READING = /^\/(e|q)\/|^\/tools\/story/
+/** 本文の終わりのあたりに、もう LINE の入口があるページ。ここには「質問する」を足さない */
+const HAS_ASK = /^\/$|^\/(e|q)\/|^\/tools\/story|^\/(live|expert|about|for-schools)\/?$/
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
-  const [fabHidden, setFabHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => {
-    let last = window.scrollY
-    const onScroll = () => {
-      const y = window.scrollY
-      setScrolled(y > 8)
-      const nearBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 200
-      // トップの最初の画面には大きな「質問を送る（LINE）」があるので、浮きボタンは重ねない（2026-09-27）
-      if (location.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '') && y < 700) setFabHidden(true)
-      else if (y < 200) setFabHidden(false)
-      else if (nearBottom) setFabHidden(true)
-      else if (Math.abs(y - last) > 8) setFabHidden(y > last)
-      last = y
-    }
+    const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -129,23 +118,9 @@ export default function Layout() {
 
       <main className="flex-1">
         <Outlet />
+        {/* スマホ: 固定だった「質問する」は、どのページでも字に重なっていたので、読み終わりの位置に置く（2026-12-24）。上のメニューにもある */}
+        {!HAS_ASK.test(pathname) && <AskButton className="mx-auto max-w-6xl px-4 pt-4" />}
       </main>
-
-      {/* スマホ: いつでも質問できる浮きボタン。下へ読み進める間は引っ込め、上へ戻すと出す（本文を隠さないため・2026-09-25） */}
-      {!READING.test(pathname) && (
-        <a
-          href={LINKS.line}
-          target="_blank"
-          rel="noreferrer"
-          className={`md:hidden fixed bottom-4 right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-sky px-4 text-base font-bold text-ink transition-transform duration-200 motion-reduce:transition-none ${
-            fabHidden ? 'translate-y-24' : 'translate-y-0'
-          }`}
-          aria-label="LINEで質問する"
-          tabIndex={fabHidden ? -1 : 0}
-        >
-          <MessageCircle size={18} /> 質問する
-        </a>
-      )}
 
       <footer className="mt-16">
         <Hill dir="up" className="-mb-px h-4 text-butter md:h-8" />

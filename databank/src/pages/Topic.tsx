@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react'
@@ -8,6 +8,7 @@ import { BY_TRANSCRIPT, episodesForTopic, groupByKey, topicByKey } from '../lib/
 import { flowsForTopic } from '../lib/flows'
 import { stairsForTopic } from '../lib/stairs'
 import { useIndexes } from '../lib/indexes'
+import { useKept } from '../lib/kept'
 import { qaId } from '../lib/qa'
 
 const PAGE = 12
@@ -17,7 +18,7 @@ export default function TopicPage() {
   const { key = '' } = useParams()
   const topic = topicByKey(key)
   const group = topic ? groupByKey(topic.group) : undefined
-  const [shown, setShown] = useState(PAGE)
+  const [shown, setShown] = useKept('shown', PAGE)
   const { questions: QUESTIONS, terms: TERMS } = useIndexes()
   const episodes = useMemo(() => (topic ? episodesForTopic(topic.key) : []), [topic])
   const ids = useMemo(() => new Set(episodes.map((e) => e.transcriptKey).filter(Boolean)), [episodes])

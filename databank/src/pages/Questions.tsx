@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { HelpCircle, MessageCircle, Search } from 'lucide-react'
@@ -7,6 +7,7 @@ import { useAllQA } from '../lib/qa'
 import { LINKS } from '../lib/links'
 import GroupFilter, { MoreButton } from '../components/GroupFilter'
 import { splitParagraph } from '../lib/transcript'
+import { useKept } from '../lib/kept'
 import { useNarrow } from '../lib/useNarrow'
 
 
@@ -25,9 +26,9 @@ const groupsOf = (e: Episode) => new Set(e.topics.map((k) => topicByKey(k)?.grou
 export default function Questions() {
   const loaded = useAllQA()
   const all = useMemo(() => loaded ?? [], [loaded])
-  const [q, setQ] = useState('')
-  const [group, setGroup] = useState<string | null>(null)
-  const [limit, setLimit] = useState(PAGE)
+  const [q, setQ] = useKept('q', '')
+  const [group, setGroup] = useKept<string | null>('group', null)
+  const [limit, setLimit] = useKept('limit', PAGE)
   const narrow = useNarrow()
 
   const needle = q.trim()

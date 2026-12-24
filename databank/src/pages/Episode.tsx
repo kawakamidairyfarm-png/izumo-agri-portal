@@ -1,35 +1,44 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronDown, ChevronUp, Headphones, Info, MessageCircle, Quote, Youtube } from 'lucide-react'
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronDown, ChevronUp, Headphones, Info, Quote, Youtube } from 'lucide-react'
 import EpisodeCard from '../components/EpisodeCard'
 import { EPISODES, TOPICS, findEpisode, formatDate, paragraphs as toParagraphs } from '../lib/data'
 import { LINKS, noteLinkFor, spotifyLinkFor, youtubeLinkFor } from '../lib/links'
 import { loadTranscript } from '../lib/transcripts'
 import { extractSummary } from '../lib/transcript'
+import AskButton from '../components/AskButton'
 import NextSteps from '../components/NextSteps'
 import ShareBar from '../components/ShareBar'
-import TranscriptBody from '../components/TranscriptBody'
+import TranscriptBody, { TranscriptToc } from '../components/TranscriptBody'
 
 export default function EpisodePage() {
   const { id = '' } = useParams()
   const episode = findEpisode(id)
   // 要約が無い回は全文が主役なので、最初から開いておく（要約がある回はたたんだまま）
-  const [showTranscript, setShowTranscript] = useState(!episode?.article)
+  const [showTranscript, setShowTranscript] = useState(!episode?.article || location.hash.startsWith('#sec-'))
   const [transcript, setTranscript] = useState<string | null>(null)
+  // 全文を読めなかったとき（電波が悪いなど）。黙って消さず、もう一度読めるようにする
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   // 別の回へ移ったら、本文と開閉をその回のものに戻す（描画中に直すので効果の中で setState しない）
   const [lastId, setLastId] = useState(id)
   if (lastId !== id) {
     setLastId(id)
     setTranscript(null)
+    setFailed(false)
     setShowTranscript(!episode?.article)
   }
   useEffect(() => {
     let alive = true
-    if (episode?.transcriptKey) loadTranscript(episode.transcriptKey).then((t) => alive && setTranscript(t))
+    if (episode?.transcriptKey)
+      loadTranscript(episode.transcriptKey).then(
+        (t) => alive && setTranscript(t),
+        () => alive && setFailed(true),
+      )
     return () => {
       alive = false
     }
-  }, [episode])
+  }, [episode, attempt])
 
   const related = useMemo(() => {
     if (!episode) return []
@@ -212,6 +221,22 @@ export default function EpisodePage() {
         </section>
       )}
 
+      {failed && (
+        <section role="alert" className="mt-10 sheet">
+          <p className="font-bold text-ink">配信の全文を読み込めませんでした。</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false)
+              setAttempt((n) => n + 1)
+            }}
+            className="mt-3 btn-secondary"
+          >
+            もう一度読み込む
+          </button>
+        </section>
+      )}
+
       {transcript && (
         <section id="zenbun" className="mt-10 scroll-mt-20">
           <button
@@ -240,6 +265,7 @@ export default function EpisodePage() {
           </button>
           {showTranscript && (
             <div className="mt-4 sheet">
+              <TranscriptToc text={bodyText!} />
               <TranscriptBody text={bodyText!} />
               {episode.transcriptSource === 'note' && episode.noteUrl && (
                 <p className="pt-2 text-sm text-ink-soft">
@@ -263,11 +289,7 @@ export default function EpisodePage() {
       )}
 
       {/* スマホ: 固定だった「質問する」を、読み終わりの位置に置く（本文に重ねないため・2026-12-24）。PC は上のメニューにある */}
-      <p className="mt-8 md:hidden">
-        <a href={LINKS.line} target="_blank" rel="noreferrer" className="btn-line border-2 border-ink px-4" aria-label="LINEで質問する">
-          <MessageCircle size={18} aria-hidden="true" /> 質問する
-        </a>
-      </p>
+      <AskButton className="mt-8" />
 
       {/* noteの有料記事になっている回は、このサイトに全文を置いていない＝どこで読めるかを正直に案内する */}
       {episode.paidNote && (

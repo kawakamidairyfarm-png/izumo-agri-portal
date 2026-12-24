@@ -5,6 +5,7 @@ import { Search } from 'lucide-react'
 import { BY_TRANSCRIPT, formatDate, topicByKey, type Episode } from '../lib/data'
 import GroupFilter, { MoreButton } from '../components/GroupFilter'
 import { splitParagraph } from '../lib/transcript'
+import { useKept } from '../lib/kept'
 import { useNarrow } from '../lib/useNarrow'
 
 type Term = { term: string; text: string; episode: Episode }
@@ -22,9 +23,9 @@ export default function Terms() {
   const [rows, setRows] = useState<Term[] | null>(null)
   // テーマのページの「このテーマのことば」から ?q=言葉 で来たら、その言葉で絞った状態で開く（2026-09-25 まで読んでいなかった）
   const [params] = useSearchParams()
-  const [q, setQ] = useState(() => params.get('q') ?? '')
-  const [group, setGroup] = useState<string | null>(null)
-  const [limit, setLimit] = useState(PAGE)
+  const [q, setQ] = useKept('q', params.get('q') ?? '')
+  const [group, setGroup] = useKept<string | null>('group', null)
+  const [limit, setLimit] = useKept('limit', PAGE)
   const narrow = useNarrow()
   useEffect(() => {
     let alive = true
