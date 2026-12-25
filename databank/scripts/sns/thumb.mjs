@@ -49,8 +49,8 @@ export function choose(frames) {
   if (!ok.length) return null
   const score = (f) => Math.min(f.light, 130) / 130 + Math.min(f.edge, 20) / 20 - f.black
   const best = Math.max(...ok.map(score))
-  // ほぼ同じ良さなら早いコマ（動画の出だしに近いほうが中身と合う）
-  return ok.find((f) => score(f) >= best - 0.1)
+  // 良さが近ければ早いコマ（明るさの小さな差で、手ぶりや話の途中のコマを選ばないため。出だしの字幕は中身とも合う）
+  return ok.find((f) => score(f) >= best - 0.3)
 }
 
 export function readFrames(file) {
