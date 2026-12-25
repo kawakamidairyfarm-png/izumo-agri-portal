@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { HelpCircle, MessageCircle, Search } from 'lucide-react'
 import { formatDate, leadOf, topicByKey, type Episode } from '../lib/data'
+import Loading from '../components/Loading'
 import LoadFailed from '../components/LoadFailed'
 import { useQALoad } from '../lib/qa'
 import { LINKS } from '../lib/links'
@@ -51,7 +52,7 @@ export default function Questions() {
     <div className="mx-auto max-w-4xl px-4 py-8">
             <PageTitle eyebrow="牧場に届いた質問" shape="leap" tone="text-sky">届いた質問と、答えた回</PageTitle>
       <p className="mt-3 text-ink leading-relaxed">
-        配信に届いた質問と、そのとき酪農家が答えたことを、{all.length} 件並べています。答えは配信時点の経験と意見です。
+        配信に届いた質問と、そのとき酪農家が答えたことを、{loaded ? all.length : '…'} 件並べています。答えは配信時点の経験と意見です。
       </p>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -108,7 +109,7 @@ export default function Questions() {
       </ul>
       <MoreButton rest={matched.length - shown.length} onClick={() => setLimit((n) => n + PAGE)} />
       {failed && <LoadFailed what="届いた質問" />}
-      {loaded === null && !failed && <p className="mt-4 min-h-screen text-sm text-ink-soft">配信に届いた質問を読み込んでいます…</p>}
+      {loaded === null && !failed && <Loading label="届いた質問を読み込んでいます…" className="mt-4" />}
     </div>
   )
 }

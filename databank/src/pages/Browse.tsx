@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigationType, useSearchParams } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react'
+import Loading from '../components/Loading'
 import SearchBox from '../components/SearchBox'
 import EpisodeCard from '../components/EpisodeCard'
 import { AUDIENCE_META, CATEGORY_META, EPISODES, SERIES, type Audience, type Category, type Episode, GROUPS } from '../lib/data'
@@ -236,7 +237,7 @@ export default function Browse() {
               </button>
             </div>
           )}
-          {results.length === 0 ? (searching || failed ? null : (
+          {results.length === 0 ? (searching ? <Loading /> : failed ? null : (
             <div className="text-ink sheet">
               <p className="font-bold">見つかりませんでした。</p>
               <p className="mt-1 text-sm">言い方を変えるか、絞り込みを解除してみてください。要約のない回は、タイトルのみで検索されます。</p>

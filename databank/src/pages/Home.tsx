@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ChevronRight, ExternalLink, FileText, Headphones } from 'lucide-react'
+import { ArrowDown, ArrowRight, ChevronRight, ExternalLink, Headphones } from 'lucide-react'
 import { Cheese, Hill, MilkCarton, Splash, type SplashShape } from '../components/Milk'
 import NextSteps from '../components/NextSteps'
 import SearchBox from '../components/SearchBox'
 import Section from '../components/Section'
-import { ARTICLES, EPISODES, SERIES, formatDate, stats, GROUPS } from '../lib/data'
+import { exceptionLabel, ARTICLES, EPISODES, SERIES, formatDate, stats, GROUPS } from '../lib/data'
 import { seriesEpisodes } from '../lib/paths'
 import { LINKS } from '../lib/links'
 import { qaId, useAllQA } from '../lib/qa'
@@ -217,14 +217,15 @@ export default function Home() {
       <Section title="あなたに合う入口から">
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {ENTRANCES.map((x) => (
-            <Link key={x.to} to={x.to} className={`group panel relative flex items-start gap-4 overflow-hidden ${x.bg}`}>
+            <Link key={x.to} to={x.to} className={`group panel relative flex items-end gap-4 overflow-hidden ${x.bg}`}>
               <Splash shape={x.shape} className={`absolute -right-5 -top-6 w-[88px] sm:w-24 ${x.tone}`} />
               <span className="relative min-w-0 flex-1">
                 <span className="block text-h2 font-black text-ink">{x.title}</span>
-                <span className="mt-1 block pr-10 text-base text-ink">{x.text}</span>
-                <span className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-milk px-5 font-bold">
-                  この入口へ <ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
-                </span>
+                <span className="mt-1 block text-base text-ink">{x.text}</span>
+              </span>
+              {/* 面の全体が押せる。行き先は題名が言っているので、同じ言葉のボタンは並べず矢印だけにする */}
+              <span aria-hidden="true" className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-milk">
+                <ArrowRight size={20} className="transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
           ))}
@@ -252,10 +253,11 @@ export default function Home() {
               <Link to={`/e/${e.id}`} className="group flex flex-col gap-0.5 py-3.5 sm:flex-row sm:items-baseline sm:gap-4">
                 <span className="shrink-0 text-sm tabular-nums text-ink-soft sm:w-32">{formatDate(e.date)}</span>
                 <span className="min-w-0 flex-1 font-bold text-ink decoration-orange decoration-2 underline-offset-4 group-hover:underline">{e.title}</span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm text-ink-soft">
-                  {e.summary ? <FileText size={14} aria-hidden="true" /> : <Headphones size={14} aria-hidden="true" />}
-                  {e.summary ? '要約あり' : e.hasTranscript ? '全文あり' : '音声'}
-                </span>
+                {exceptionLabel(e) && (
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-ink">
+                    <Headphones size={14} aria-hidden="true" /> {exceptionLabel(e)}
+                  </span>
+                )}
               </Link>
             </li>
           ))}

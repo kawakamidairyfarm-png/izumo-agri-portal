@@ -61,11 +61,10 @@ export function ForStudents() {
               className="sheet"
             >
               <p className="text-sm font-bold text-orange-deep">{resolvePath(p).length} 回</p>
-              <h3 className="mt-1 text-h3 font-bold text-ink">{p.title}</h3>
+              <h3 className="mt-1 flex items-start justify-between gap-3 text-h3 font-bold text-ink">
+                {p.title} <ArrowRight size={20} className="mt-1 shrink-0" aria-hidden="true" />
+              </h3>
               <p className="mt-2 text-base text-ink">{p.lead}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-base font-bold text-orange-deep underline decoration-orange underline-offset-4">
-                読み始める <ArrowRight size={16} />
-              </span>
             </Link>
           ))}
         </div>
@@ -147,7 +146,9 @@ export function ForConsumers() {
               className="sheet"
             >
               <p className="text-sm font-bold text-orange-deep">{resolvePath(p).length} 回</p>
-              <h3 className="mt-1 text-h3 font-bold text-ink">{p.title}</h3>
+              <h3 className="mt-1 flex items-start justify-between gap-3 text-h3 font-bold text-ink">
+                {p.title} <ArrowRight size={20} className="mt-1 shrink-0" aria-hidden="true" />
+              </h3>
               <p className="mt-2 text-base text-ink">{p.lead}</p>
             </Link>
           ))}

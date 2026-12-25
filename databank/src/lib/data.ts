@@ -362,6 +362,15 @@ export function formatDate(iso: string): string {
   return `${y}年${Number(m)}月${Number(d)}日`
 }
 
+/**
+ * 一覧に出す状態の札。ふつう（このサイトで全文が読める）のときは出さず、例外だけを知らせる（2026-12-25）。
+ * それまでは、ほぼ全部の行に「要約・全文あり」が付いて選ぶ手がかりにならず、全文が note にしかない7回にも付いていた。
+ */
+export function exceptionLabel(e: Episode): string | null {
+  if (e.hasTranscript) return null
+  return e.paidNote ? '全文は note' : '音声のみ'
+}
+
 export const stats = {
   episodes: EPISODES.length,
   articles: ARTICLES.length,

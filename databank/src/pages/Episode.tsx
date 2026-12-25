@@ -7,6 +7,7 @@ import { LINKS, noteLinkFor, spotifyLinkFor, youtubeLinkFor } from '../lib/links
 import { loadTranscript } from '../lib/transcripts'
 import { extractSummary } from '../lib/transcript'
 import AskButton from '../components/AskButton'
+import Loading from '../components/Loading'
 import NextSteps from '../components/NextSteps'
 import ShareBar from '../components/ShareBar'
 import TranscriptBody, { TranscriptToc } from '../components/TranscriptBody'
@@ -211,7 +212,7 @@ export default function EpisodePage() {
         </>
       ) : episode.hasTranscript ? (
         // 要約の無い回は、全文が届くまで1画面ぶんの場所を取っておく（届いたときに下の部分が押し下げられるのを防ぐ・2026-12-24）
-        !transcript && !failed && <p className="mt-8 min-h-screen text-sm text-ink-soft">全文を読み込んでいます…</p>
+        !transcript && !failed && <Loading label="全文を読み込んでいます…" className="mt-8" />
       ) : (
         /* 全文も要約も無い回だけ、どこで読めるかを案内する（全文がある回は、この下の全文が主役） */
         <section className="mt-8 sheet">

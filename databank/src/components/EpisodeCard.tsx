@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { FileText, Headphones } from 'lucide-react'
-import { TOPICS, formatDate, leadOf, type Episode } from '../lib/data'
+import { Headphones } from 'lucide-react'
+import { TOPICS, exceptionLabel, formatDate, leadOf, type Episode } from '../lib/data'
 import { highlight, summaryFor } from '../lib/search'
 
 export function Badge({ children, tone = 'bg-mist text-ink' }: { children: React.ReactNode; tone?: string }) {
@@ -30,6 +30,7 @@ export default function EpisodeCard({
   index?: number
 }) {
   const topicLabels = episode.topics.slice(0, 2).map((k) => TOPICS.find((t) => t.key === k)?.label ?? k)
+  const exception = exceptionLabel(episode)
   return (
     <Link
       to={`/e/${episode.id}`}
@@ -66,17 +67,21 @@ export default function EpisodeCard({
             </p>
           )}
           {snippet && (
-            <p className="mt-2 text-sm text-ink border-l-4 border-butter pl-3">
+            <p className="mt-2 bg-mist px-3 py-2 text-sm text-ink">
               <Highlighted text={snippet} query={query} />
             </p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
-            {topicLabels.length > 0 && <span className="min-w-0">{topicLabels.join('・')}</span>}
-            <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap">
-              {episode.article || episode.hasTranscript ? <FileText size={14} aria-hidden="true" /> : <Headphones size={14} aria-hidden="true" />}
-              {episode.summary ? '要約・全文あり' : episode.hasTranscript ? '全文あり' : '音声のみ'}
-            </span>
-          </div>
+          {/* 要約の無い回は、読める場所をすぐ上の文で書いているので、札は出さない */}
+          {(topicLabels.length > 0 || (exception && episode.summary)) && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+              {topicLabels.length > 0 && <span className="min-w-0">{topicLabels.join('・')}</span>}
+              {exception && episode.summary && (
+                <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap font-bold text-ink">
+                  <Headphones size={14} aria-hidden="true" /> {exception}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </Link>

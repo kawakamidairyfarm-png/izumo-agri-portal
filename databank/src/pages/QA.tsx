@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, FileText, Headphones, HelpCircle, MessageCircle } from 'lucide-react'
 import { formatDate, topicByKey } from '../lib/data'
 import { LINKS } from '../lib/links'
+import Loading from '../components/Loading'
 import LoadFailed from '../components/LoadFailed'
 import { useQALoad } from '../lib/qa'
 import { splitParagraph } from '../lib/transcript'
@@ -21,7 +22,7 @@ export default function QAPage() {
       </div>
     )
   // 1画面ぶんの場所を先に取る。取らないと、答えが届いたときに下のフッターが大きく押し下げられる（2026-12-24）
-  if (!all) return <div className="mx-auto min-h-[150vh] max-w-3xl px-4 py-16 text-sm text-ink-soft">読み込んでいます…</div>
+  if (!all) return <Loading label="質問と答えを読み込んでいます…" className="mx-auto max-w-3xl px-4 py-8" />
   const item = all.find((x) => x.id === id)
   if (!item) {
     return (

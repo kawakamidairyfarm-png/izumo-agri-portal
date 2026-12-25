@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { PageTitle } from '../components/PageHead'
 import { Search } from 'lucide-react'
 import { BY_TRANSCRIPT, formatDate, topicByKey, type Episode } from '../lib/data'
+import Loading from '../components/Loading'
 import LoadFailed from '../components/LoadFailed'
 import GroupFilter, { MoreButton } from '../components/GroupFilter'
 import { splitParagraph } from '../lib/transcript'
@@ -77,7 +78,7 @@ export default function Terms() {
     <div className="mx-auto max-w-4xl px-4 py-8">
             <PageTitle eyebrow="配信で出てきたことば" shape="cloud" tone="text-butter">酪農のことば帖</PageTitle>
       <p className="mt-3 text-ink leading-relaxed">
-        配信の中で出てきた言葉を、そのとき酪農家が自分の言葉で説明したまま {groups.length} 語並べています。辞書の定義ではなく、現場の言い方です。
+        配信の中で出てきた言葉を、そのとき酪農家が自分の言葉で説明したまま {rows ? groups.length : '…'} 語並べています。辞書の定義ではなく、現場の言い方です。
       </p>
 
       <label className="mt-5 flex h-[52px] items-center gap-2 rounded-full border-2 border-ink bg-milk px-4 focus-within:ring-2 focus-within:ring-ink">
@@ -106,7 +107,7 @@ export default function Terms() {
       {failed && <LoadFailed what="ことば" />}
       {(needle || group) && <p role="status" className="mt-3 text-sm text-ink">{matched.length} 語</p>}
 
-      <dl className="mt-6 rows">
+      {rows && <dl className="mt-6 rows">
         {shown.map((g) => (
           <div key={g.term} className="py-4">
             <dt className="font-bold text-ink">{g.term}</dt>
@@ -129,9 +130,9 @@ export default function Terms() {
             </dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       <MoreButton rest={matched.length - shown.length} onClick={() => setLimit((n) => n + PAGE)} />
-      {rows === null && <p className="mt-4 text-sm text-ink-soft">読み込んでいます…</p>}
+      {rows === null && !failed && <Loading label="ことばを読み込んでいます…" className="mt-4" />}
     </div>
   )
 }

@@ -69,7 +69,7 @@ export default function TranscriptBody({ text }: { text: string }) {
             )
           case 'question':
             return (
-              <div key={i} className="border-l-4 border-sky bg-sky-pale px-4 py-3">
+              <div key={i} className="bg-sky-pale px-4 py-3">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-orange-deep">
                   <HelpCircle size={14} /> 質問{b.who && <span className="text-ink-soft font-medium">{b.who}</span>}
                 </p>
