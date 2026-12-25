@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { warmSearch } from '../lib/search'
 
 const SUGGESTIONS = ['資金', '資格', '非農家', '研修', '乳房炎', '飼料設計', '改良', '後継者', '牛乳の原価']
 
@@ -27,6 +28,13 @@ export default function SearchBox({
     setLast(initial)
     setQ(initial)
   }
+  // 変換が決まって手が止まったら、その言葉の索引だけを先に読む（変換の途中のかなでは読まない）
+  const [typed, setTyped] = useState('')
+  useEffect(() => {
+    if (!typed) return
+    const t = setTimeout(() => warmSearch(typed), 200)
+    return () => clearTimeout(t)
+  }, [typed])
   const nav = useNavigate()
   const submit = (value: string) => {
     const v = value.trim()
@@ -47,7 +55,11 @@ export default function SearchBox({
         {/* 16px より小さいと、iPhone が押した瞬間に画面を拡大する */}
         <input
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value)
+            if (!(e.nativeEvent as InputEvent).isComposing) setTyped(e.target.value)
+          }}
+          onCompositionEnd={(e) => setTyped(e.currentTarget.value)}
           placeholder={placeholder}
           className="search-input h-11 min-w-0 flex-1 bg-milk text-base text-ink caret-orange focus-visible:shadow-none focus-visible:outline-none"
           autoComplete="off"

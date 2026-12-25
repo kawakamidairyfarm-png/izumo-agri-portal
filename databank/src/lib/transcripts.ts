@@ -11,9 +11,23 @@ export function getCached(key: string): string | null {
   return cache[key] ?? null
 }
 
-/** 1本だけ読む（記事ページ用） */
-export async function loadTranscript(key: string): Promise<string | null> {
-  if (cache[key]) return cache[key]
+/** 本文のファイルが無い（サイトを開いたまま更新があった、など） */
+export class TranscriptGone extends Error {}
+
+const reading = new Map<string, Promise<string | null>>()
+
+/** 1本だけ読む（記事ページと、検索結果の抜き書き用）。同じものを同時に2度は読まない */
+export function loadTranscript(key: string): Promise<string | null> {
+  if (cache[key]) return Promise.resolve(cache[key])
+  let p = reading.get(key)
+  if (!p) {
+    p = readTranscript(key).finally(() => reading.delete(key))
+    reading.set(key, p)
+  }
+  return p
+}
+
+async function readTranscript(key: string): Promise<string | null> {
   // 全部を読んでいる途中ならそれを待つ。そちらが失敗したら、この1本だけを読みに行く
   if (allLoaded) {
     const all = await allLoaded.catch(() => null)
@@ -22,13 +36,14 @@ export async function loadTranscript(key: string): Promise<string | null> {
   const url = TRANSCRIPT_URLS[key]
   if (!url) return null
   const res = await fetch(url)
+  if (res.status === 404) throw new TranscriptGone(key)
   if (!res.ok) throw new Error(`transcript ${res.status}`)
   const text = await res.text()
   cache[key] = text
   return text
 }
 
-/** 全部まとめて読む（全文検索用・1チャンク） */
+/** 全部まとめて読む（1つのファイル）。ふだんの検索は軽い索引（searchIndex.ts）を使い、索引が合わないときだけここに来る */
 export function loadAllTranscripts(): Promise<Record<string, string>> {
   if (!allLoaded) {
     allLoaded = (

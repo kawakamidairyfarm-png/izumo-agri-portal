@@ -16,16 +16,22 @@ export function Highlighted({ text, query }: { text: string; query?: string }) {
   )
 }
 
+/** 抜き書きとほぼ同じ長さの、見えない字（抜き書きは前60字・後90字） */
+const BLANK = '口'.repeat(150)
+
 export default function EpisodeCard({
   episode,
   query,
   snippet,
+  snippetPending = false,
   why,
   index,
 }: {
   episode: Episode
   query?: string
   snippet?: string | null
+  /** 抜き書きを読んでいる途中。同じくらいの場所を取っておき、届いたときに下の行が動かないようにする */
+  snippetPending?: boolean
   why?: string
   index?: number
 }) {
@@ -65,6 +71,9 @@ export default function EpisodeCard({
                   ? '全文は note の有料記事で読めます。'
                   : '配信本体は Pody で聴けます。'}
             </p>
+          )}
+          {snippetPending && (
+            <p aria-hidden="true" className="mt-2 select-none bg-mist px-3 py-2 text-sm text-transparent">{BLANK}</p>
           )}
           {snippet && (
             <p className="mt-2 bg-mist px-3 py-2 text-sm text-ink">

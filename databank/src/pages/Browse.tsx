@@ -7,7 +7,7 @@ import SearchBox from '../components/SearchBox'
 import EpisodeCard from '../components/EpisodeCard'
 import { AUDIENCE_META, CATEGORY_META, EPISODES, SERIES, type Audience, type Category, type Episode, GROUPS } from '../lib/data'
 import { recall, useEntry, useKept } from '../lib/kept'
-import { ensureSearchReady, search, searchHasBodies } from '../lib/search'
+import { missingSnippets, prepareSearch, prepareSnippets, search, snippetOf, type Hit } from '../lib/search'
 
 const CATS = Object.keys(CATEGORY_META) as Category[]
 
@@ -23,29 +23,15 @@ export default function Browse() {
   const hasArticle = has === 'article'
   const hasText = has === 'text'
   const year = params.get('year')
-  // 全文の読み込みの具合。loading の間と error のときは、題名と要約だけで探した途中の結果
-  const [bodies, setBodies] = useState<'loading' | 'ready' | 'error'>(searchHasBodies() ? 'ready' : 'loading')
-  const [attempt, setAttempt] = useState(0)
+  // 読めなかったもの。search は全文を探すためのデータ（題名と要約だけの結果になる）、snippet は抜き書き（件数は確か）
+  const [failure, setFailure] = useState<'search' | 'snippet' | null>(null)
+  // 読み込みが進むたびに増やして、数え直す
+  const [step, setStep] = useState(0)
   // 820件を一度に描くとスマホで重く、スクロールも終わらない。まず24件、あとは「もっと見る」で足す
   const PAGE = 24
   const [shown, setShown] = useKept('shown', PAGE)
   const key = useEntry()
   const back = useNavigationType() === 'POP'
-  useEffect(() => {
-    if (!q) return
-    let alive = true
-    ensureSearchReady().then(
-      () => alive && setBodies('ready'),
-      () => alive && setBodies('error'),
-    )
-    return () => {
-      alive = false
-    }
-  }, [q, attempt])
-  const retry = () => {
-    setBodies('loading')
-    setAttempt((n) => n + 1)
-  }
 
   const set = (key: string, value: string | null) => {
     const next = new URLSearchParams(params)
@@ -63,9 +49,8 @@ export default function Browse() {
     setParams(next)
   }
 
-  const results = useMemo(() => {
-    // bodies が変わると索引が作り直されるので、数え直す
-    void bodies
+  const found = useMemo((): { hits: Hit[]; complete: boolean } => {
+    void step
     const accept = (e: Episode) => {
       if (audience && !e.audience.includes(audience)) return false
       if (category && e.category !== category) return false
@@ -76,9 +61,9 @@ export default function Browse() {
       if (year && !e.date.startsWith(year)) return false
       return true
     }
-    if (q) return search(q, accept).map((h) => ({ episode: h.episode, snippet: h.snippet }))
-    return EPISODES.filter(accept).map((e) => ({ episode: e, snippet: null as string | null }))
-  }, [q, audience, category, topic, series, hasArticle, hasText, year, bodies])
+    if (q) return search(q, accept)
+    return { hits: EPISODES.filter(accept).map((e) => ({ episode: e, score: 0, at: -1, term: '' })), complete: true }
+  }, [q, audience, category, topic, series, hasArticle, hasText, year, step])
 
   // 絞り込みや検索が変わったら、表示件数を最初に戻す
   const resetKey = `${q}|${audience}|${category}|${topic}|${series}|${has}|${year}`
@@ -87,13 +72,31 @@ export default function Browse() {
     setLastKey(resetKey)
     // 「戻る」で前の検索に帰ったときは、開いてあった件数も戻す
     setShown((back && recall<number>(key, 'shown')) || PAGE)
-    // 失敗のあとに言葉を変えて探したら、全文ももう一度読みに行く
-    if (bodies === 'error') retry()
+    // 失敗のあとに言葉や絞り込みを変えたら、もう一度読みに行く
+    setFailure(null)
   }
 
+  // 索引 → 出している分の抜き書きの順に、足りないものだけを読む
+  useEffect(() => {
+    if (!q || failure) return
+    const page = found.hits.slice(0, shown)
+    const what = !found.complete ? 'search' : missingSnippets(page).length ? 'snippet' : null
+    if (!what) return
+    let alive = true
+    ;(what === 'search' ? prepareSearch(q) : prepareSnippets(page)).then(
+      () => alive && setStep((n) => n + 1),
+      () => alive && setFailure(what),
+    )
+    return () => {
+      alive = false
+    }
+  }, [q, found, shown, failure])
+
   const years = useMemo(() => Array.from(new Set(EPISODES.map((e) => e.date.slice(0, 4)))).sort().reverse(), [])
-  const searching = q !== '' && bodies === 'loading'
-  const failed = q !== '' && bodies === 'error'
+  const failed = q !== '' && failure === 'search'
+  // 件数が決まるまでは骨組みだけを出す。題名だけの途中の一覧を出すと、すぐ入れ替わって画面がずれる
+  const searching = !found.complete && !failed
+  const results = searching ? [] : found.hits
   const activeFilters = [audience, category, topic, series, has, year].filter(Boolean).length
 
   return (
@@ -218,13 +221,14 @@ export default function Browse() {
           {/* 数が確かかどうかを、読み上げでも分かるように知らせる */}
           <p role="status" className="text-sm text-ink-soft mb-3">
             {searching ? (
-              <>
-                「{q}」を検索中…{results.length > 0 && <>（途中 {results.length} 件）</>}
-              </>
+              <>「{q}」を検索中…</>
+            ) : failed && results.length === 0 ? (
+              // 読めなかっただけなので「0 件」とは言わない
+              <>「{q}」は、まだ全文から探せていません。</>
             ) : (
               <>
                 {results.length} 件{q && <>（「{q}」{failed && '題名と要約だけ'}）</>}
-                {results.length > shown && <span className="ml-1">のうち {Math.min(shown, results.length)} 件を表示</span>}
+                {results.length > shown && <span className="ml-1">のうち {shown} 件を表示</span>}
               </>
             )}
           </p>
@@ -232,7 +236,16 @@ export default function Browse() {
             <div role="alert" className="mb-6 text-ink sheet">
               <p className="font-bold">配信の全文を読み込めませんでした。</p>
               <p className="mt-1 text-sm">電波の具合を確かめて、もう一度お試しください。全文の中の言葉は、まだ探せていません。</p>
-              <button type="button" onClick={retry} className="mt-3 btn-secondary">
+              <button type="button" onClick={() => setFailure(null)} className="mt-3 btn-secondary">
+                もう一度読み込む
+              </button>
+            </div>
+          )}
+          {failure === 'snippet' && (
+            <div role="alert" className="mb-6 text-ink sheet">
+              <p className="font-bold">抜き書きの一部を読み込めませんでした。</p>
+              <p className="mt-1 text-sm">件数と並びは確かです。配信はこのまま選べます。</p>
+              <button type="button" onClick={() => setFailure(null)} className="mt-3 btn-secondary">
                 もう一度読み込む
               </button>
             </div>
@@ -245,8 +258,8 @@ export default function Browse() {
           )) : (
             <>
               <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 [overflow-wrap:anywhere] md:grid-cols-2">
-                {results.slice(0, shown).map(({ episode, snippet }) => (
-                  <EpisodeCard key={episode.id} episode={episode} query={q} snippet={snippet} />
+                {results.slice(0, shown).map((h) => (
+                  <EpisodeCard key={h.episode.id} episode={h.episode} query={q} snippet={snippetOf(h)} snippetPending={!failure && missingSnippets([h]).length > 0} />
                 ))}
               </div>
               {results.length > shown && (

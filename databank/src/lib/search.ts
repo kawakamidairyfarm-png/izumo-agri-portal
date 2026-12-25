@@ -1,5 +1,6 @@
 import { EPISODES, leadOf, splitSentences, type Episode } from './data'
-import { getCached, isAllLoaded, loadAllTranscripts } from './transcripts'
+import { bodyHits, HAS_INDEX, prepareTerms, StaleIndex } from './searchIndex'
+import { getCached, isAllLoaded, loadAllTranscripts, loadTranscript, TranscriptGone } from './transcripts'
 
 // Common speech-to-text mistakes in the transcripts. Queries and text are both
 // normalised so that "楽能" and "酪農" match each other.
@@ -32,7 +33,9 @@ function foldKeepingLength(s: string): string {
 export interface Hit {
   episode: Episode
   score: number
-  snippet: string | null
+  /** 抜き書きにする言葉と、その最初の位置（全文に出てこなければ -1） */
+  at: number
+  term: string
 }
 
 interface Doc {
@@ -45,8 +48,16 @@ interface Doc {
 let docs: Doc[] | null = null
 let docsWithBodies = false
 
-/** 全文を読み込んで検索の索引を作り直す。Browse ページが最初に呼ぶ */
-export async function ensureSearchReady(): Promise<void> {
+/** 探す言葉に分ける。空白と読点で区切る */
+function termsOf(query: string): string[] {
+  return normalize(query)
+    .split(/[\s\u3000,、]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0)
+}
+
+/** 全文を読み込んで、手元で数える（索引が無い・合わないとき） */
+async function switchToFullText(): Promise<void> {
   await loadAllTranscripts()
   if (!docsWithBodies) {
     docs = null
@@ -54,11 +65,37 @@ export async function ensureSearchReady(): Promise<void> {
   }
 }
 
-export function searchHasBodies(): boolean {
-  return isAllLoaded()
+/** この言葉で全文を探せるようにする。通信に失敗したら投げる（0件とは区別する） */
+export async function prepareSearch(query: string): Promise<void> {
+  if (docsWithBodies) return
+  if (!HAS_INDEX || isAllLoaded()) return switchToFullText()
+  try {
+    await prepareTerms(termsOf(query))
+  } catch (e) {
+    if (e instanceof StaleIndex) return switchToFullText()
+    throw e
+  }
+}
+
+/** 打っている途中の言葉の索引を、先に読んでおく。押したときに待たせないためのもので、失敗しても何もしない */
+export function warmSearch(query: string): void {
+  if (HAS_INDEX && !docsWithBodies) prepareTerms(termsOf(query)).catch(() => {})
+}
+
+/** 抜き書きに要る全文を読む。もう無いファイルがあれば、全文のまとまりに切り替える */
+export async function prepareSnippets(hits: Hit[]): Promise<void> {
+  try {
+    await Promise.all(missingSnippets(hits).map((h) => loadTranscript(h.episode.transcriptKey!)))
+  } catch (e) {
+    if (e instanceof TranscriptGone) return switchToFullText()
+    throw e
+  }
 }
 
 const bodyOf = (e: Episode): string | null => (e.transcriptKey ? getCached(e.transcriptKey) : null)
+
+/** 抜き書きを出すのに、まだ全文を読んでいない回 */
+export const missingSnippets = (hits: Hit[]): Hit[] => hits.filter((h) => h.at >= 0 && bodyOf(h.episode) === null)
 
 function getDocs(): Doc[] {
   if (docs) return docs
@@ -73,7 +110,7 @@ function getDocs(): Doc[] {
         ...(e.article?.qa.flatMap((p) => [p.q, p.a]) ?? []),
       ].join(' '),
     ),
-    body: bodyOf(e) ? normalize(bodyOf(e)!) : '',
+    body: docsWithBodies && bodyOf(e) ? normalize(bodyOf(e)!) : '',
   }))
   return docs
 }
@@ -90,13 +127,16 @@ function countOccurrences(hay: string, needle: string): number {
   return n
 }
 
-/** 当てはまる回をすべて返す。絞り込みは accept で先に掛ける（400件で切ってから絞ると、結果が欠けていた・2026-12-24） */
-export function search(query: string, accept: (e: Episode) => boolean = () => true): Hit[] {
-  const terms = normalize(query)
-    .split(/[\s\u3000,、]+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length > 0)
-  if (terms.length === 0) return []
+/**
+ * 当てはまる回をすべて返す。絞り込みは accept で先に掛ける（400件で切ってから絞ると、結果が欠けていた・2026-12-24）。
+ * complete が false の間は、題名と要約だけで探した途中の結果。
+ */
+export function search(query: string, accept: (e: Episode) => boolean = () => true): { hits: Hit[]; complete: boolean } {
+  const terms = termsOf(query)
+  if (terms.length === 0) return { hits: [], complete: true }
+  // 全文が手元にあればそれで、無ければ索引で数える。どちらでも同じ数になる
+  const indexed = docsWithBodies ? null : terms.map(bodyHits)
+  const complete = docsWithBodies || indexed!.every((x) => x !== undefined)
 
   const hits: Hit[] = []
   for (const d of getDocs()) {
@@ -105,10 +145,12 @@ export function search(query: string, accept: (e: Episode) => boolean = () => tr
     let allMatched = true
     let firstBodyIdx = -1
     let firstTerm = ''
-    for (const t of terms) {
+    for (const [i, t] of terms.entries()) {
       const inTitle = d.title.includes(t)
       const inMeta = d.meta.includes(t)
-      const bodyCount = countOccurrences(d.body, t)
+      const [bodyCount, first] = indexed
+        ? ((complete && d.episode.transcriptKey && indexed[i]!.get(d.episode.transcriptKey)) || [0, -1])
+        : [countOccurrences(d.body, t), d.body.indexOf(t)]
       if (!inTitle && !inMeta && bodyCount === 0) {
         allMatched = false
         break
@@ -117,16 +159,16 @@ export function search(query: string, accept: (e: Episode) => boolean = () => tr
       if (inMeta) score += 8
       score += Math.min(bodyCount, 12)
       if (bodyCount > 0 && firstBodyIdx === -1) {
-        firstBodyIdx = d.body.indexOf(t)
+        firstBodyIdx = first
         firstTerm = t
       }
     }
     if (!allMatched) continue
     if (d.episode.article) score += 3
-    hits.push({ episode: d.episode, score, snippet: makeSnippet(d.episode, firstBodyIdx, firstTerm) })
+    hits.push({ episode: d.episode, score, at: firstBodyIdx, term: firstTerm })
   }
   hits.sort((a, b) => b.score - a.score || (a.episode.date < b.episode.date ? 1 : -1))
-  return hits
+  return { hits, complete }
 }
 
 /**
@@ -142,8 +184,9 @@ export function summaryFor(summary: string, query: string): string {
   return hit ? `…${hit}` : lead
 }
 
-function makeSnippet(e: Episode, idx: number, term: string): string | null {
-  const raw = bodyOf(e)
+/** 全文から、探した言葉のまわりを抜き書きする。全文がまだ手元に無ければ null */
+export function snippetOf({ episode, at: idx, term }: Hit): string | null {
+  const raw = bodyOf(episode)
   if (idx < 0 || !raw) return null
   // idx は normalize した全文の中の位置。記号の多い回では元の文とずれるので、元の文で探し直す
   const exact = raw.toLowerCase().indexOf(term)
