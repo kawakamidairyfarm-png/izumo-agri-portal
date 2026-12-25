@@ -50,6 +50,10 @@ on:
         description: on にすると質問カードを使わず動画だけ出す（記録は clip-日付。月〜土 12:07 の日曜動画の切り抜き用。window=12-15 と組で使う）
         required: false
         default: ''
+      thumb_check:
+        description: on にすると、reel_id の動画でリールの表紙に選ぶコマを確かめるだけ（投稿しない・鍵も使わない）
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -61,6 +65,7 @@ jobs:
   # 予約は 19:07 の定期実行が動かなかった夜の控えなので、19時台の本番が終わったあと（20:30）まで待つ
   # 待っている回は1つだけにする（後から起きた回は前の回が終わるのを待ち、そのあと「投稿済み」で止まる）。手で動かしたときは待たない
   wait:
+    if: inputs.thumb_check != 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     concurrency:
@@ -102,6 +107,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # リールの表紙選び（thumb.mjs）に使う。入れられなくても投稿は続ける（表紙が先頭のコマになるだけ）
+      - name: 道具（ffmpeg）
+        if: inputs.reel_id != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
       - name: 投稿する
         env:
           SNS_LIVE: ${{ inputs.live || vars.SNS_LIVE }}
@@ -141,3 +152,25 @@ jobs:
           curl -sS -o /dev/null -w "公開の呼び出し: %{http_code}\n" -X POST \
             -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -d '{"ref":"main"}'
+
+  # 表紙の点検だけ（thumb_check=on）。投稿はせず、Secrets も渡さない
+  thumb:
+    if: inputs.thumb_check == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 道具（ffmpeg）
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
+      - name: 表紙に選ぶコマ
+        env:
+          REEL_DRIVE_ID: ${{ inputs.reel_id }}
+        run: |
+          curl -sS -L --max-time 120 -o /tmp/v.mp4 "https://drive.usercontent.google.com/download?id=$REEL_DRIVE_ID&export=download&confirm=t"
+          node databank/scripts/sns/thumb.mjs /tmp/v.mp4 /tmp/sheet.jpg
+          echo "見本（左＝先頭のコマ・右＝選んだコマ）"; echo "SHEET:$(base64 -w0 /tmp/sheet.jpg)"

@@ -14,6 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { thumbOffset } from './thumb.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '..', '..')
@@ -344,10 +345,13 @@ function clip500(t) {
 async function postReel(token, ig, { publish = true, caption: cap } = {}) {
   const video = await getVideo()
   const caption = (cap || env.REEL_CAPTION || today.text.instagram).slice(0, 2200)
+  // 先頭が暗い動画は、明るいコマを表紙に指定する（指定しないと先頭のコマ＝真っ暗になる・2026-12-25）
+  const ms = thumbOffset(video)
+  const cover = ms === null ? {} : { thumb_offset: String(ms) }
   // 動画の送信は Instagram 側で一時的に断られることがある（10/13 の点検で1回 ProcessingFailedError）。1回だけ箱を作り直して送り直す
   let box
   for (let attempt = 1; ; attempt++) {
-    box = await form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', upload_type: 'resumable', share_to_feed: 'true', caption, access_token: token })
+    box = await form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', upload_type: 'resumable', share_to_feed: 'true', caption, ...cover, access_token: token })
     const up = await fetch(box.uri || `https://rupload.facebook.com/ig-api-upload/v21.0/${box.id}`, {
       method: 'POST',
       headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(video.length) },
@@ -358,7 +362,7 @@ async function postReel(token, ig, { publish = true, caption: cap } = {}) {
     if (attempt >= 2) {
       // 直接送るのを2回断られたら、Instagram にドライブの公開リンクを読みに来てもらう（Threads と同じ形・10/14 に 6.7MB の動画で2回断られたため）
       console.log(`リール: 直接の送信を断られたので（${up.status} ${JSON.stringify(upBody).slice(0, 120)}）、ドライブのリンクから読んでもらいます`)
-      box = await form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', video_url: driveUrl(), share_to_feed: 'true', caption, access_token: token })
+      box = await form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', video_url: driveUrl(), share_to_feed: 'true', caption, ...cover, access_token: token })
       break
     }
     console.log(`リール: 動画の送信を送り直します（${up.status}）`)
