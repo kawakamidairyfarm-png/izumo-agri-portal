@@ -347,11 +347,23 @@ async function postReel(token, ig, { publish = true, caption: cap } = {}) {
   const caption = (cap || env.REEL_CAPTION || today.text.instagram).slice(0, 2200)
   // 先頭が暗い動画は、明るいコマを表紙に指定する（指定しないと先頭のコマ＝真っ暗になる・2026-12-25）
   const ms = thumbOffset(video)
-  const cover = ms === null ? {} : { thumb_offset: String(ms) }
+  let cover = ms === null ? {} : { thumb_offset: String(ms) }
+  // 表紙の指定が原因で断られても投稿は止めない（指定なしで1回だけ作り直す。まだ公開前の箱なので二重には出ない）
+  const reelBox = async (params) => {
+    const make = () => form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', ...params, share_to_feed: 'true', caption, ...cover, access_token: token })
+    try {
+      return await make()
+    } catch (e) {
+      if (!cover.thumb_offset) throw e
+      console.log(`リール: 表紙の指定つきで断られたので、指定なしで送ります（${e.message}）`)
+      cover = {}
+      return make()
+    }
+  }
   // 動画の送信は Instagram 側で一時的に断られることがある（10/13 の点検で1回 ProcessingFailedError）。1回だけ箱を作り直して送り直す
   let box
   for (let attempt = 1; ; attempt++) {
-    box = await form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', upload_type: 'resumable', share_to_feed: 'true', caption, ...cover, access_token: token })
+    box = await reelBox({ upload_type: 'resumable' })
     const up = await fetch(box.uri || `https://rupload.facebook.com/ig-api-upload/v21.0/${box.id}`, {
       method: 'POST',
       headers: { Authorization: `OAuth ${token}`, offset: '0', file_size: String(video.length) },
@@ -362,7 +374,7 @@ async function postReel(token, ig, { publish = true, caption: cap } = {}) {
     if (attempt >= 2) {
       // 直接送るのを2回断られたら、Instagram にドライブの公開リンクを読みに来てもらう（Threads と同じ形・10/14 に 6.7MB の動画で2回断られたため）
       console.log(`リール: 直接の送信を断られたので（${up.status} ${JSON.stringify(upBody).slice(0, 120)}）、ドライブのリンクから読んでもらいます`)
-      box = await form(`${GRAPH}/${ig}/media`, { media_type: 'REELS', video_url: driveUrl(), share_to_feed: 'true', caption, ...cover, access_token: token })
+      box = await reelBox({ video_url: driveUrl() })
       break
     }
     console.log(`リール: 動画の送信を送り直します（${up.status}）`)
