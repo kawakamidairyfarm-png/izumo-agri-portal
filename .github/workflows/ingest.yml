@@ -43,6 +43,9 @@ jobs:
         working-directory: databank
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,21 +61,26 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain -- .)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
-      - name: 壊れていないか確認（ビルド）
-        if: steps.diff.outputs.changed == 'true'
-        run: npm ci && npm run build
-
-      - name: コミットして push
-        if: steps.diff.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+      - name: mainを統合・ビルドして保存
+        id: persist
+        if: inputs.dry_run != true && steps.diff.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- .
-          git commit -m "配信を取り込み（${{ steps.ingest.outputs.count }}件）"
-          git push origin HEAD:main
+          python3 "$GITHUB_WORKSPACE/.github/scripts/push_update.py" \
+            --kind ingest --message "配信を取り込み（${{ steps.ingest.outputs.count }}件）"
 
       - name: サイトを再公開
-        if: steps.diff.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        if: steps.persist.outputs.persisted == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
+
+      - name: 保存失敗時の復旧用差分
+        if: failure() && steps.persist.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ingest-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/autoupdate-recovery/
+          if-no-files-found: warn
+          retention-days: 14

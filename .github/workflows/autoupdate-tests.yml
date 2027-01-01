@@ -1,0 +1,39 @@
+name: 自動更新の競合・ビルド検証
+
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/**'
+      - 'tests/**'
+      - 'databank/scripts/**'
+      - 'databank/package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: databank/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ローカルGitで競合・失敗時の動作を検証
+        run: python3 -m unittest discover -s tests -v
+      - name: 総合検証に使う依存パッケージをキャッシュ
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: databank
+      - name: 本物の取り込みとオフラインビルドを一時リポジトリで検証
+        run: python3 tests/run_local_build_smoke.py
