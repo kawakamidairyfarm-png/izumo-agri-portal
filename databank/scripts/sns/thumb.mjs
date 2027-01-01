@@ -64,8 +64,12 @@ export function readFrames(file) {
   return frames
 }
 
-/** 動画（Buffer）→ 表紙の位置（ミリ秒）か null。ここで何が起きても投稿は止めない */
-export function thumbOffset(video) {
+/**
+ * 動画（Buffer）→ 表紙の位置（ミリ秒）か null。ここで何が起きても投稿は止めない。
+ * fallback は調べられなかったときの位置（お昼の切り抜きは先頭が暗く1秒には映像が出ているので 1000 を渡す・
+ * 2026-12-30 に ffmpeg の取得が遅くて入らず、調べられなかったため）
+ */
+export function thumbOffset(video, fallback = null) {
   let dir
   try {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thumb-'))
@@ -77,8 +81,8 @@ export function thumbOffset(video) {
     else console.log(`リールの表紙: 先頭のコマのまま（${frames.length && isDark(frames[0]) ? '暗いが、ほかに良いコマが無い' : '暗くない'}）`)
     return pick ? pick.ms : null
   } catch (e) {
-    console.log(`リールの表紙: 調べられなかったので先頭のコマのまま（${e.message}）`)
-    return null
+    console.log(`リールの表紙: 調べられなかったので${fallback === null ? '先頭のコマのまま' : `${fallback / 1000}秒のコマにします`}（${e.message}）`)
+    return fallback
   } finally {
     if (dir) fs.rmSync(dir, { recursive: true, force: true })
   }

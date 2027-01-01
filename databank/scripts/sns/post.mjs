@@ -346,7 +346,7 @@ async function postReel(token, ig, { publish = true, caption: cap } = {}) {
   const video = await getVideo()
   const caption = (cap || env.REEL_CAPTION || today.text.instagram).slice(0, 2200)
   // 先頭が暗い動画は、明るいコマを表紙に指定する（指定しないと先頭のコマ＝真っ暗になる・2026-12-25）
-  const ms = thumbOffset(video)
+  const ms = thumbOffset(video, env.VIDEO_ONLY === 'on' ? 1000 : null)
   let cover = ms === null ? {} : { thumb_offset: String(ms) }
   // 表紙の指定が原因で断られても投稿は止めない（指定なしで1回だけ作り直す。まだ公開前の箱なので二重には出ない）
   const reelBox = async (params) => {

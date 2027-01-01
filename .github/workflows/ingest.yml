@@ -69,7 +69,13 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A -- .
           git commit -m "配信を取り込み（${{ steps.ingest.outputs.count }}件）"
-          git push origin HEAD:main
+          # SNS投稿の記録と保存が重なると断られる（2026-12-31 に取り込みが1回分抜けた）。新しい main に載せ直して3回まで試す
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
 
       - name: サイトを再公開
         if: steps.diff.outputs.changed == 'true' && github.ref == 'refs/heads/main'

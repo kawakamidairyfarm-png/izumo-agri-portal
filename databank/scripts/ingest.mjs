@@ -542,7 +542,9 @@ export function parsePodyList(html) {
           title: String(e.title ?? '').trim(),
           pubDate: e.pubDateIso ?? e.pubDate ?? null,
           guid: e.guid ?? null,
-          hasPublicArticle: Boolean(e.hasPublicArticle ?? (e.hasArticle && e.articleSummaryVisibility === 'public')),
+          // 2026-12-28 ごろから「記事あり」の印は row.hasArticle に移った（それまでは hasPublicArticle）。
+          // 気づかず「記事なし」と扱い、12/28〜1/1 の5回に全文が入らなかった
+          hasPublicArticle: Boolean(e.hasPublicArticle ?? e.row?.hasArticle ?? (e.hasArticle && e.articleSummaryVisibility === 'public')),
         })
       }
     } catch {
@@ -657,6 +659,8 @@ async function ingestPody(index) {
       report.warnings.push(`pody: ${page} ページ目のエピソード一覧が読めませんでした（ページの形式が変わった可能性）`)
       return
     }
+    if (page === 1 && !list.episodes.some((e) => e.hasPublicArticle))
+      report.warnings.push('pody: 1ページ目のどの回にも「記事あり」の印がありません（ページの形式が変わった可能性。全文が取り込まれません）')
     for (const ep of list.episodes) {
       looked++
       const date = toJstDate(ep.pubDate)
