@@ -25,6 +25,8 @@ jobs:
         working-directory: databank
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -52,6 +54,7 @@ jobs:
         run: node scripts/sns/pick.mjs
       # 今日の1問に合わせた表紙の絵を作る（1問1回だけ。作ったら data/sns-art/ に残して main へ）。鍵が無ければ写真のまま
       - name: 今日の1問の絵
+        id: art
         if: steps.sns.outputs.id != ''
         continue-on-error: true
         env:
@@ -62,10 +65,17 @@ jobs:
           if [ -n "$(git status --porcelain data/sns-art)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/sns-art
-            git commit -m "今日の1問の絵"
-            git pull --rebase origin main && git push origin HEAD:main
+            python3 "$GITHUB_WORKSPACE/.github/scripts/push_update.py" \
+              --kind art --message "今日の1問の絵"
           fi
+      - name: 絵の保存失敗時の復旧用差分
+        if: always() && steps.art.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: art-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/autoupdate-recovery/
+          if-no-files-found: warn
+          retention-days: 14
       - name: 今日の1問のカード
         if: steps.sns.outputs.id != ''
         continue-on-error: true
