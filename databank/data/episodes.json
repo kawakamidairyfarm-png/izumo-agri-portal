@@ -1,11 +1,36 @@
 [
   {
+    "date": "2027-01-01",
+    "title": "2027年、牛舎から世界を考える。本音と6つの挑戦",
+    "driveId": "x8ae97e89794b1b0",
+    "bytes": 0,
+    "source": "pody",
+    "podyUrl": "https://pody.jp/player/OT1nXl6WW61B8vjQ98ru/ShfMzEppIJMITTj6aXqi"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "川上牧場2026総集編！！",
+    "driveId": "x5c22b61a2813127",
+    "bytes": 0,
+    "source": "pody",
+    "podyUrl": "https://pody.jp/player/OT1nXl6WW61B8vjQ98ru/gknMKVpRbRN9uaM9O6C3"
+  },
+  {
     "date": "2026-12-30",
     "title": "牛の反芻を見れば健康がわかる？こめかみ・泌乳日数・餌の違い",
     "driveId": "xa20ae948a75cbac",
     "bytes": 0,
     "source": "pody",
     "podyUrl": "https://pody.jp/player/OT1nXl6WW61B8vjQ98ru/bAJ4ZfvJuXG2zaQQCaZf"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "川上牧場2026総集編!!｜酪農への入口を増やした1年",
+    "driveId": "n3f5649839cd4",
+    "bytes": 20510,
+    "source": "note",
+    "noteUrl": "https://note.com/kawakamifarm/n/n3f5649839cd4",
+    "bodySource": "note"
   },
   {
     "date": "2026-12-29",
@@ -454,19 +479,21 @@
     "date": "2026-11-17",
     "title": "牛は硬水でも平気？飲み水で牛乳は変わるのか",
     "driveId": "x4f1850fc5118564",
-    "bytes": 13862,
+    "bytes": 17324,
     "source": "pody",
     "podyUrl": "https://pody.jp/player/OT1nXl6WW61B8vjQ98ru/jzi9Z3r855TV0BVrx0Or",
-    "bodySource": "pody"
+    "bodySource": "note",
+    "noteUrl": "https://note.com/kawakamifarm/n/nd5e5820cb73b"
   },
   {
     "date": "2026-11-16",
     "title": "遺伝病キャリアの種雄牛は避けるべき？実はそう単純じゃない",
     "driveId": "x5c58445e5d7d44f",
-    "bytes": 21395,
+    "bytes": 18547,
     "source": "pody",
     "podyUrl": "https://pody.jp/player/OT1nXl6WW61B8vjQ98ru/pmPTUfr4V36NPtC0qL8t",
-    "bodySource": "pody"
+    "bodySource": "note",
+    "noteUrl": "https://note.com/kawakamifarm/n/nb53d4b2584bd"
   },
   {
     "date": "2026-11-15",
